@@ -1,0 +1,42 @@
+{
+  "name": "revecto-demo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "system-prompt": "node scripts/system-prompt.mjs",
+    "predev": "npm run system-prompt",
+    "dev": "vite",
+    "prebuild": "npm run system-prompt",
+    "build": "vite build",
+    "preview": "vite preview",
+    "predev:hosted": "npm run system-prompt",
+    "dev:hosted": "WRANGLER_CONFIG=wrangler.hosted.jsonc vite",
+    "prebuild:hosted": "npm run system-prompt",
+    "build:hosted": "WRANGLER_CONFIG=wrangler.hosted.jsonc vite build",
+    "pretest": "npm run system-prompt",
+    "test": "vitest run --config vitest.config.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.4.0",
+    "@openuidev/react-headless": "0.18.1",
+    "@openuidev/react-lang": "1.0.2",
+    "@openuidev/react-ui": "0.18.1",
+    "@sentry/cloudflare": "11.10.0",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zustand": "4.5.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.67.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "vite": "8.3.5",
+    "vitest": "5.1.0",
+    "wrangler": "4.156.1"
+  }
+}
