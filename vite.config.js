@@ -17,6 +17,7 @@ export default defineConfig({
             index: page("./index.html"),
             "openui-chat": page("./openui-chat/index.html"),
             templates: page("./templates/index.html"),
+            playground: page("./playground/index.html"),
           },
         },
       },
