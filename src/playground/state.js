@@ -11,14 +11,20 @@ function sameOptions(a, b) {
   return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key]);
 }
 
-/** The editor state an example starts: its HTML, engine and options, `null` when it has none. */
-export const chooseExample = (example) => ({ html: example.html, engine: example.engine, options: example.options ?? null });
+/** The editor state an example starts: its name, HTML, engine and options, `null` when it has none. */
+export const chooseExample = (example) => ({
+  example: example.name,
+  html: example.html,
+  engine: example.engine,
+  options: example.options ?? null,
+});
 
-/** The state with new HTML; the options stay. */
-export const editHtml = (state, html) => ({ ...state, html });
+/** The state with new HTML; the options stay and no example is selected. */
+export const editHtml = (state, html) => ({ ...state, example: null, html });
 
-/** The state with another engine; the options are cleared. */
-export const switchEngine = (state, engine) => ({ ...state, engine, options: null });
+/** The state with another engine; the options are cleared and no example is selected. The current engine returns `state` unchanged. */
+export const switchEngine = (state, engine) =>
+  engine === state.engine ? state : { ...state, example: null, engine, options: null };
 
 /** The text shown for `options`, or `null` when there are none. */
 export function optionsText(options) {

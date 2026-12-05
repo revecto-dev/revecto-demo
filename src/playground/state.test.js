@@ -29,24 +29,31 @@ describe("chooseExample", () => {
     ["chart", "chromium", null],
     ["letter", "chromium", { paper_size: "Letter", margin_top: "0.6in", margin_bottom: "0.6in" }],
     ["multilingual", "chromium", null],
-  ])("sets %s's HTML, engine %s and options %j", (name, engine, options) => {
-    expect(chooseExample(example(name))).toEqual({ html: example(name).html, engine, options });
+  ])("selects %s and sets its HTML, engine %s and options %j", (name, engine, options) => {
+    expect(chooseExample(example(name))).toEqual({ example: name, html: example(name).html, engine, options });
   });
 });
 
 describe("editHtml", () => {
-  it("replaces the HTML and keeps the engine and options", () => {
+  it("replaces the HTML, keeps the engine and options and clears the example", () => {
     const state = chooseExample(example("receipt"));
 
-    expect(editHtml(state, "<p>x</p>")).toEqual({ html: "<p>x</p>", engine: "forme", options: state.options });
+    expect(editHtml(state, "<p>x</p>")).toEqual({ example: null, html: "<p>x</p>", engine: "forme", options: state.options });
   });
 });
 
 describe("switchEngine", () => {
-  it("sets the engine, keeps the HTML and clears the options", () => {
+  it("sets the engine, keeps the HTML and clears the options and the example", () => {
     const state = chooseExample(example("certificate"));
 
-    expect(switchEngine(state, "forme")).toEqual({ html: state.html, engine: "forme", options: null });
+    expect(switchEngine(state, "forme")).toEqual({ example: null, html: state.html, engine: "forme", options: null });
+  });
+
+  it("keeps the example and options when the engine is already selected", () => {
+    const state = chooseExample(example("certificate"));
+
+    expect(switchEngine(state, "chromium")).toBe(state);
+    expect(switchEngine(state, "chromium")).toEqual({ example: "certificate", html: state.html, engine: "chromium", options: { landscape: true } });
   });
 });
 

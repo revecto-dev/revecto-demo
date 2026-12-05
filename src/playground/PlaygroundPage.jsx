@@ -79,7 +79,6 @@ async function renderHtml({ html, engine, options }) {
 
 /** The HTML playground: edit HTML, pick an engine and render it to a PDF. */
 export function PlaygroundPage() {
-  const [exampleName, setExampleName] = useState(EXAMPLES[0].name);
   const [state, setState] = useState(() => chooseExample(EXAMPLES[0]));
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState(null);
@@ -87,12 +86,7 @@ export function PlaygroundPage() {
   const shownOptions = optionsText(state.options);
 
   const selectExample = (name) => {
-    setExampleName(name);
     setState(chooseExample(EXAMPLES.find((example) => example.name === name)));
-  };
-
-  const selectEngine = (engine) => {
-    if (engine !== state.engine) setState(switchEngine(state, engine));
   };
 
   const submit = async (event) => {
@@ -116,7 +110,12 @@ export function PlaygroundPage() {
           <div className="playground-controls">
             <div className="playground-field">
               <label htmlFor="playground-example">Example</label>
-              <select id="playground-example" value={exampleName} onChange={(event) => selectExample(event.target.value)}>
+              <select id="playground-example" value={state.example ?? ""} onChange={(event) => selectExample(event.target.value)}>
+                {state.example === null && (
+                  <option value="" disabled>
+                    Custom
+                  </option>
+                )}
                 {EXAMPLES.map(({ name, label }) => (
                   <option key={name} value={name}>
                     {label}
@@ -134,7 +133,7 @@ export function PlaygroundPage() {
                     role="radio"
                     aria-checked={id === state.engine}
                     className="playground-engine"
-                    onClick={() => selectEngine(id)}
+                    onClick={() => setState(switchEngine(state, id))}
                   >
                     {label}
                   </button>
