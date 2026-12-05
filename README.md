@@ -58,7 +58,7 @@ The chat renders with Revecto's `forme` engine, which accepts a strict CSS subse
 For each file:
 
 1. In the dashboard, open Templates › "New template", enter a Name and click "Create template".
-2. In the editor, replace the HTML with the file's content, then click "Publish v<N>", because `/v1/render` renders the published version.
+2. In the editor, replace the HTML with the file's content, then click `Publish v<N>`, because `/v1/render` renders the published version.
 3. Copy the id from the editor's URL (`/templates/<id>`) into the matching `TEMPLATE_<NAME>_ID`.
 
 When you edit a template in the dashboard, copy it back into `document-templates/`.
