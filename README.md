@@ -1,6 +1,6 @@
 # revecto-demo
 
-A chat that turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. Nothing is stored on the server.
+Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. Nothing is stored on the server.
 
 ## Run it
 
@@ -9,7 +9,7 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 1. `cp .dev.vars.example .dev.vars`, then set `ANTHROPIC_API_KEY` and `REVECTO_API_KEY`.
 2. `npm install`
 3. `npm run dev`
-4. Open http://localhost:5173.
+4. Open http://localhost:5173 for the landing page. The chat is at `/openui-chat/`.
 
 `npm test` runs the tests. `npm run build` then `npm run preview` serves the built output on http://localhost:4173.
 
@@ -18,7 +18,8 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 - `worker/chat.js`: the tool loop, streamed to the browser as AG-UI events.
 - `worker/render-pdf.js`: the Revecto call behind the `render_pdf` tool.
 - `worker/providers/`: one adapter per model provider.
-- `src/`: the OpenUI page and the PDF preview.
+- `worker/hosted/guard.js`: the bot check, rate limit and daily budget each hosted demo runs.
+- `src/`: the chat page, the landing styles and the PDF preview.
 
 The tool-call row is hidden. To see each call's arguments and result while debugging, delete `ToolCallTimeline: () => null` in `src/App.jsx`.
 
@@ -33,8 +34,14 @@ Set `MODEL` in `.dev.vars` to `provider:model`. The default is `anthropic:claude
 
 ## From another device
 
-`npm run dev -- --host 0.0.0.0` serves the chat on your network, where anyone can spend your keys. Browsers only offer `crypto.randomUUID` on HTTPS and localhost, so on a LAN address the chat needs HTTPS.
+`npm run dev -- --host 0.0.0.0` serves the demos on your network, where anyone can spend your keys. Browsers only offer `crypto.randomUUID` on HTTPS and localhost, so on a LAN address the chat needs HTTPS.
+
+## Hosted settings
+
+The hosted Worker gives each demo its own daily budget.
+
+- `DAILY_LIMIT_CHAT`: the chat's daily request limit, a positive integer.
 
 ## The renderer
 
-The demo renders with Revecto's `forme` engine, which accepts a strict CSS subset. `scripts/system-prompt.mjs` gives the model its rules, and a refused document returns the list of unsupported features for the model to fix. In `worker/hosted/`, a document the model wrote gets one hidden retry, and a refused pasted document returns its reason to the visitor, so their design is never changed.
+The chat renders with Revecto's `forme` engine, which accepts a strict CSS subset. `scripts/system-prompt.mjs` gives the model its rules, and a refused document returns the list of unsupported features for the model to fix. In `worker/hosted/`, a document the model wrote gets one hidden retry, and a refused pasted document returns its reason to the visitor, so their design is never changed.
