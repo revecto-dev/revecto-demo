@@ -39,10 +39,10 @@ async function resolveEnv(env) {
     return null;
   }
   if (REQUIRED_SETTINGS.some((name) => !env[name])) return null;
-  const limit = dailyLimit(env.DAILY_REQUEST_LIMIT);
+  const limit = dailyLimit(env.DAILY_LIMIT_CHAT);
   if (limit === null) return null;
 
-  const resolved = { ...env, DAILY_REQUEST_LIMIT: limit };
+  const resolved = { ...env, DAILY_LIMIT_CHAT: limit };
   for (const name of [...keys, "REVECTO_API_KEY", "TURNSTILE_SECRET"]) {
     resolved[name] = await readSecret(env[name]);
     if (!resolved[name]) return null;
@@ -89,7 +89,7 @@ async function handleHostedChat(request, env, deps) {
   if (!success) return lineStream(RATE_LIMIT_LINE);
 
   const budget = (deps.getBudget ?? defaultBudget)(env);
-  const { ok } = await budget.reserve(env.DAILY_REQUEST_LIMIT);
+  const { ok } = await budget.reserve(env.DAILY_LIMIT_CHAT);
   if (!ok) return lineStream(DAILY_LIMIT_LINE);
 
   const provider = (deps.createProvider ?? createProviderFromEnv)(env);

@@ -9,7 +9,7 @@ const baseEnv = {
   REVECTO_API_KEY: "revecto-key",
   TURNSTILE_SECRET: "turnstile-secret",
   REVECTO_API_URL: "http://revecto.test",
-  DAILY_REQUEST_LIMIT: 50,
+  DAILY_LIMIT_CHAT: 50,
   TURNSTILE_SITE_KEY: "site-key",
   TURNSTILE_HOSTNAME: "demo.test",
   BUDGET: {},
@@ -382,7 +382,7 @@ describe("fail closed", () => {
     "BUDGET",
     "RATE_LIMITER",
     "REVECTO_API_URL",
-    "DAILY_REQUEST_LIMIT",
+    "DAILY_LIMIT_CHAT",
     "TURNSTILE_SITE_KEY",
     "TURNSTILE_HOSTNAME",
   ])("answers 503 without %s and calls nothing", async (name) => {
@@ -420,14 +420,14 @@ describe("fail closed", () => {
   });
 
   it.each([["0"], [0], [-1], ["1.5"], [1.5], ["abc"], [""]])("answers 503 on the limit %s", async (limit) => {
-    const fakes = setup({ env: { DAILY_REQUEST_LIMIT: limit } });
+    const fakes = setup({ env: { DAILY_LIMIT_CHAT: limit } });
 
     await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
     expectNothingCalled(fakes);
   });
 
   it.each([[7], ["7"]])("accepts the limit %j and reserves with a number", async (limit) => {
-    const fakes = setup({ env: { DAILY_REQUEST_LIMIT: limit } });
+    const fakes = setup({ env: { DAILY_LIMIT_CHAT: limit } });
 
     await (await postChat(fakes)).text();
 
