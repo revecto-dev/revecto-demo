@@ -22,11 +22,11 @@ async function readChatBody(request) {
   }
 }
 
-/** Serves POST /api/chat: the model chat as an AG-UI event stream. */
+/** Serves POST /openui-chat/api/chat: the model chat as an AG-UI event stream. */
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname !== "/api/chat") {
+    if (pathname !== "/openui-chat/api/chat") {
       return json({ error: "not found" }, 404);
     }
     if (request.method !== "POST") {

@@ -10,9 +10,9 @@ const call = (path, init, overrides = {}) =>
   worker.fetch(new Request(`http://localhost${path}`, init), { ...env, ...overrides });
 
 const postChat = (body, overrides) =>
-  call("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body }, overrides);
+  call("/openui-chat/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body }, overrides);
 
-describe("/api/chat routing", () => {
+describe("/openui-chat/api/chat routing", () => {
   it.each([
     ["a non-JSON body", "not json"],
     ["a missing messages array", JSON.stringify({ threadId: "t" })],
@@ -59,14 +59,21 @@ describe("/api/chat routing", () => {
   });
 
   it("returns 405 for another method", async () => {
-    const response = await call("/api/chat", { method: "GET" });
+    const response = await call("/openui-chat/api/chat", { method: "GET" });
 
     expect(response.status).toBe(405);
     expect(await response.json()).toEqual({ error: "method not allowed" });
   });
 
-  it.each([["/api/pdf"], ["/api/other"]])("returns 404 for %s", async (path) => {
+  it.each([["/api/chat"], ["/api/pdf"], ["/openui-chat/api/other"]])("returns 404 for %s", async (path) => {
     const response = await call(path, { method: "POST" });
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "not found" });
+  });
+
+  it("serves no /api/config", async () => {
+    const response = await call("/api/config", { method: "GET" });
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "not found" });

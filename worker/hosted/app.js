@@ -1,9 +1,9 @@
 import { handleChat, lineStream, errorStream, publicErrorMessage } from "../chat.js";
 import { DAILY_LIMIT_LINE, NOT_A_PDF_LINE, RATE_LIMIT_LINE } from "../config.js";
 import { createProviderFromEnv, requiredKeys } from "../providers/index.js";
+import { DAILY_LIMIT_VARS, guard } from "./guard.js";
 import { isPastedHtml } from "./pasted-html.js";
 import { isDocumentRequest } from "./pre-check.js";
-import { verifyTurnstile } from "./turnstile.js";
 
 const MAX_INPUT_CHARS = 30000;
 const HOSTED_MAX_TOKENS = 12000;
@@ -12,9 +12,16 @@ const PASTED_PREFIX =
   "The user wants this HTML rendered to a PDF. Call render_pdf with exactly this HTML. Change it only if the user asked for a change.";
 const WRITTEN_PREFIX =
   "The user wants a PDF. Call render_pdf. If the user gave the document's content, use only that content: add no details, no placeholder values and no Sample mark. Only when the user gave no content to put in the document, write short sample content and print the word Sample at the top of the document.";
-const REQUIRED_SETTINGS = ["BUDGET", "RATE_LIMITER", "REVECTO_API_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_HOSTNAME"];
+const SHARED_SETTINGS = ["BUDGET", "RATE_LIMITER", "REVECTO_API_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_HOSTNAME"];
+const CHAT = "openui-chat";
 
 const json = (body, status) => Response.json(body, { status });
+
+/** The 503 of a missing or invalid setting, logged with the demo it takes down and the setting. */
+function unavailable(demo, setting) {
+  console.error("demo_unavailable", { demo, setting });
+  return json({ error: "The demo isn't available right now." }, 503);
+}
 
 /** A secret is a string, or a binding that gives it through `get()`; one that cannot be read is missing. */
 async function readSecret(value) {
@@ -28,26 +35,37 @@ function dailyLimit(value) {
 }
 
 /**
- * The env with its secrets as plain strings and the parsed daily limit, or null when a required
- * setting is missing or invalid.
+ * The settings every route needs: `{ env }` with the Turnstile secret as a plain string, or
+ * `{ missing }` naming the first missing one.
  */
-async function resolveEnv(env) {
+async function resolveShared(env) {
+  const missing = SHARED_SETTINGS.find((name) => !env[name]);
+  if (missing) return { missing };
+  const secret = await readSecret(env.TURNSTILE_SECRET);
+  if (!secret) return { missing: "TURNSTILE_SECRET" };
+  return { env: { ...env, TURNSTILE_SECRET: secret } };
+}
+
+/**
+ * The chat's own settings: `{ env, limit }` with its secrets as plain strings and the parsed daily
+ * limit, or `{ missing }` naming the first missing or invalid one. An unknown `MODEL` is missing.
+ */
+async function resolveChat(env) {
   let keys;
   try {
     keys = requiredKeys(env.MODEL);
   } catch {
-    return null;
+    return { missing: "MODEL" };
   }
-  if (REQUIRED_SETTINGS.some((name) => !env[name])) return null;
-  const limit = dailyLimit(env.DAILY_LIMIT_CHAT);
-  if (limit === null) return null;
-
-  const resolved = { ...env, DAILY_LIMIT_CHAT: limit };
-  for (const name of [...keys, "REVECTO_API_KEY", "TURNSTILE_SECRET"]) {
+  const resolved = { ...env };
+  for (const name of [...keys, "REVECTO_API_KEY"]) {
     resolved[name] = await readSecret(env[name]);
-    if (!resolved[name]) return null;
+    if (!resolved[name]) return { missing: name };
   }
-  return resolved;
+  const limitVar = DAILY_LIMIT_VARS[CHAT];
+  const limit = dailyLimit(env[limitVar]);
+  if (limit === null) return { missing: limitVar };
+  return { env: resolved, limit };
 }
 
 async function readBody(request) {
@@ -58,13 +76,15 @@ async function readBody(request) {
   }
 }
 
-const defaultBudget = (env) => env.BUDGET.get(env.BUDGET.idFromName("global"));
-
 function logUsage(usage, model, stopReason) {
   console.log("chat_usage", { model, stopReason, ...usage });
 }
 
-async function handleHostedChat(request, env, deps) {
+async function handleHostedChat(request, sharedEnv, deps) {
+  const chat = await resolveChat(sharedEnv);
+  if (chat.missing) return unavailable(CHAT, chat.missing);
+  const { env } = chat;
+
   const body = await readBody(request);
   const messages = Array.isArray(body?.messages) ? body.messages : [];
   const message = messages.filter((m) => m?.role === "user").at(-1);
@@ -73,24 +93,10 @@ async function handleHostedChat(request, env, deps) {
     return json({ error: "That message is too long. The limit is 30,000 characters." }, 400);
   }
 
-  const remoteip = request.headers.get("CF-Connecting-IP");
-  const verified = await verifyTurnstile(
-    {
-      token: request.headers.get("x-turnstile-token"),
-      secret: env.TURNSTILE_SECRET,
-      remoteip,
-      hostname: env.TURNSTILE_HOSTNAME,
-    },
-    deps.fetch ?? fetch,
-  );
-  if (!verified) return json({ error: "Verification failed. Reload and try again." }, 403);
-
-  const { success } = await env.RATE_LIMITER.limit({ key: remoteip ?? "unknown" });
-  if (!success) return lineStream(RATE_LIMIT_LINE);
-
-  const budget = (deps.getBudget ?? defaultBudget)(env);
-  const { ok } = await budget.reserve(env.DAILY_LIMIT_CHAT);
-  if (!ok) return lineStream(DAILY_LIMIT_LINE);
+  const guarded = await guard(request, env, CHAT, chat.limit, deps);
+  if (guarded.response) return guarded.response;
+  if (guarded.limited === "rate") return lineStream(RATE_LIMIT_LINE);
+  if (guarded.limited === "daily") return lineStream(DAILY_LIMIT_LINE);
 
   const provider = (deps.createProvider ?? createProviderFromEnv)(env);
   try {
@@ -114,19 +120,23 @@ async function handleHostedChat(request, env, deps) {
 }
 
 /**
- * The public deployment's request handler: the example's chat behind a bot check, a rate limit, a
- * daily budget, a pre-check and the PDF-only rule. It answers 503 when a setting is missing.
+ * The public deployment's request handler: `GET /api/config` and the chat at
+ * `POST /openui-chat/api/chat`, behind a bot check, a rate limit, a daily budget per demo, a
+ * pre-check and the PDF-only rule. A missing shared setting gives 503 on every route; a missing demo
+ * setting gives 503 on that demo's route only.
  */
 export async function handleHosted(request, env, deps = {}) {
-  const resolved = await resolveEnv(env);
-  if (resolved === null) return json({ error: "The demo isn't available right now." }, 503);
+  const shared = await resolveShared(env);
+  if (shared.missing) return unavailable("shared", shared.missing);
 
-  const base = (env.BASE_PATH ?? "").replace(/\/$/, "");
   const { pathname } = new URL(request.url);
-  if (pathname === `${base}/api/config` && request.method === "GET") {
-    return json({ turnstileSiteKey: resolved.TURNSTILE_SITE_KEY }, 200);
+  if (pathname === "/api/config") {
+    if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+    return json({ turnstileSiteKey: shared.env.TURNSTILE_SITE_KEY }, 200);
   }
-  if (pathname !== `${base}/api/chat`) return json({ error: "not found" }, 404);
-  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-  return handleHostedChat(request, resolved, deps);
+  if (pathname === `/${CHAT}/api/chat`) {
+    if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+    return handleHostedChat(request, shared.env, deps);
+  }
+  return json({ error: "not found" }, 404);
 }
