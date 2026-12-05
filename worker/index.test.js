@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index.js";
 
 const env = { REVECTO_API_URL: "http://revecto.test", REVECTO_API_KEY: "test-key" };
@@ -65,7 +65,7 @@ describe("/openui-chat/api/chat routing", () => {
     expect(await response.json()).toEqual({ error: "method not allowed" });
   });
 
-  it.each([["/api/chat"], ["/api/pdf"], ["/openui-chat/api/other"]])("returns 404 for %s", async (path) => {
+  it.each([["/api/chat"], ["/api/pdf"], ["/openui-chat/api/other"], ["/templates/api/other"]])("returns 404 for %s", async (path) => {
     const response = await call(path, { method: "POST" });
 
     expect(response.status).toBe(404);
@@ -77,6 +77,55 @@ describe("/openui-chat/api/chat routing", () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "not found" });
+  });
+});
+
+describe("/templates/api/render routing", () => {
+  const postTemplates = (body, overrides) =>
+    call("/templates/api/render", { method: "POST", body: JSON.stringify(body) }, overrides);
+  const certificate = {
+    template: "certificate",
+    fields: { recipient: "Jane Doe", title: "Advanced PDF Automation", date: "December 5, 2026", issuer: "Revecto Academy" },
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([[undefined], [""]])("answers a %j TEMPLATE_INVOICE_ID with its name", async (id) => {
+    const response = await postTemplates({ template: "invoice", fields: {} }, { TEMPLATE_INVOICE_ID: id });
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "TEMPLATE_INVOICE_ID is not set" });
+  });
+
+  it("checks REVECTO_API_KEY before the body", async () => {
+    const response = await call("/templates/api/render", { method: "POST", body: "not json" }, { REVECTO_API_KEY: "" });
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "REVECTO_API_KEY is not set" });
+  });
+
+  it("renders without a guard and logs nothing for a missing setting", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const upstream = vi.fn(async () => new Response("%PDF-1.7", { status: 200 }));
+    vi.stubGlobal("fetch", upstream);
+
+    const response = await postTemplates(certificate, { TEMPLATE_CERTIFICATE_ID: "certificate-id" });
+    await postTemplates({ template: "invoice", fields: {} });
+
+    expect(response.status).toBe(200);
+    expect(upstream.mock.calls[0][0]).toBe("http://revecto.test/v1/render");
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("returns 405 for another method", async () => {
+    const response = await call("/templates/api/render", { method: "GET" });
+
+    expect(response.status).toBe(405);
+    expect(await response.json()).toEqual({ error: "method not allowed" });
   });
 });
 

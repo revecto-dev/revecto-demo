@@ -1,6 +1,7 @@
 import { handleChat, lineStream, errorStream, publicErrorMessage } from "../chat.js";
 import { DAILY_LIMIT_LINE, NOT_A_PDF_LINE, RATE_LIMIT_LINE } from "../config.js";
 import { createProviderFromEnv, requiredKeys } from "../providers/index.js";
+import { handleTemplates } from "../templates.js";
 import { DAILY_LIMIT_VARS, guard } from "./guard.js";
 import { isPastedHtml } from "./pasted-html.js";
 import { isDocumentRequest } from "./pre-check.js";
@@ -14,6 +15,7 @@ const WRITTEN_PREFIX =
   "The user wants a PDF. Call render_pdf. If the user gave the document's content, use only that content: add no details, no placeholder values and no Sample mark. Only when the user gave no content to put in the document, write short sample content and print the word Sample at the top of the document.";
 const SHARED_SETTINGS = ["BUDGET", "RATE_LIMITER", "REVECTO_API_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_HOSTNAME"];
 const CHAT = "openui-chat";
+const TEMPLATES = "templates";
 
 const json = (body, status) => Response.json(body, { status });
 
@@ -120,8 +122,38 @@ async function handleHostedChat(request, sharedEnv, deps) {
 }
 
 /**
- * The public deployment's request handler: `GET /api/config` and the chat at
- * `POST /openui-chat/api/chat`, behind a bot check, a rate limit, a daily budget per demo, a
+ * The template gallery's own settings: `{ env, limit }` with `REVECTO_API_KEY` as a plain string and
+ * the parsed daily limit, or `{ missing }` naming the first missing or invalid one.
+ */
+async function resolveTemplates(env) {
+  const key = await readSecret(env.REVECTO_API_KEY);
+  if (!key) return { missing: "REVECTO_API_KEY" };
+  const limitVar = DAILY_LIMIT_VARS[TEMPLATES];
+  const limit = dailyLimit(env[limitVar]);
+  if (limit === null) return { missing: limitVar };
+  return { env: { ...env, REVECTO_API_KEY: key }, limit };
+}
+
+async function handleHostedTemplates(request, sharedEnv, deps) {
+  const templates = await resolveTemplates(sharedEnv);
+  if (templates.missing) return unavailable(TEMPLATES, templates.missing);
+  const { env } = templates;
+
+  const guarded = await guard(request, env, TEMPLATES, templates.limit, deps);
+  if (guarded.response) return guarded.response;
+  if (guarded.limited === "rate") return json({ error: RATE_LIMIT_LINE }, 429);
+  if (guarded.limited === "daily") return json({ error: DAILY_LIMIT_LINE }, 429);
+
+  return handleTemplates(request, env, {
+    fetch: deps.fetch,
+    onError: deps.onError,
+    missingSetting: (name) => unavailable(TEMPLATES, name),
+  });
+}
+
+/**
+ * The public deployment's request handler: `GET /api/config`, the chat at
+ * `POST /openui-chat/api/chat` and the template gallery at `POST /templates/api/render`, behind a bot check, a rate limit, a daily budget per demo, a
  * pre-check and the PDF-only rule. A missing shared setting gives 503 on every route; a missing demo
  * setting gives 503 on that demo's route only.
  */
@@ -137,6 +169,10 @@ export async function handleHosted(request, env, deps = {}) {
   if (pathname === `/${CHAT}/api/chat`) {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
     return handleHostedChat(request, shared.env, deps);
+  }
+  if (pathname === `/${TEMPLATES}/api/render`) {
+    if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+    return handleHostedTemplates(request, shared.env, deps);
   }
   return json({ error: "not found" }, 404);
 }
