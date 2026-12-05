@@ -3,10 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Revecto demo</title>
+    <title>Revecto demos</title>
+    <link rel="stylesheet" href="/src/landing.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <main class="landing">
+      <header class="landing-header">
+        <img class="landing-logo" src="/src/revecto-logo.svg" alt="Revecto" width="40" height="40" />
+        <h1>Revecto demos</h1>
+        <p class="landing-subtitle">Turn HTML into PDFs from a chat, a template or your own code.</p>
+      </header>
+      <ul class="landing-demos">
+        <li>
+          <a class="landing-card" href="/openui-chat/">
+            <h2>Chat to PDF</h2>
+            <p>Describe a document. An AI model writes it and Revecto renders the PDF.</p>
+          </a>
+        </li>
+        <li>
+          <div class="landing-card landing-card-soon">
+            <h2>Template gallery</h2>
+            <p>Fill in an invoice, receipt, certificate or report and download the PDF.</p>
+            <span class="landing-soon">Coming soon</span>
+          </div>
+        </li>
+        <li>
+          <div class="landing-card landing-card-soon">
+            <h2>HTML playground</h2>
+            <p>Paste HTML and CSS, pick an engine and see the PDF.</p>
+            <span class="landing-soon">Coming soon</span>
+          </div>
+        </li>
+      </ul>
+    </main>
+    <footer class="landing-footer">
+      <a href="https://www.revecto.dev">revecto.dev</a>
+      <a href="https://docs.revecto.dev">Docs</a>
+      <a href="https://app.revecto.dev">Get an API key</a>
+    </footer>
   </body>
 </html>

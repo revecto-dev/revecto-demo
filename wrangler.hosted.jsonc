@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/openui-chat/api/*"]
   },
   "exports": {
     "DailyBudget": { "type": "durable-object", "storage": "sqlite" }
@@ -19,9 +19,8 @@
   ],
   "vars": {
     "REVECTO_API_URL": "http://localhost:8789",
-    "DAILY_REQUEST_LIMIT": 50,
+    "DAILY_LIMIT_CHAT": 50,
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "TURNSTILE_HOSTNAME": "example.com",
-    "BASE_PATH": ""
+    "TURNSTILE_HOSTNAME": "example.com"
   }
 }

@@ -9,12 +9,14 @@ const baseEnv = {
   REVECTO_API_KEY: "revecto-key",
   TURNSTILE_SECRET: "turnstile-secret",
   REVECTO_API_URL: "http://revecto.test",
-  DAILY_REQUEST_LIMIT: 50,
+  DAILY_LIMIT_CHAT: 50,
   TURNSTILE_SITE_KEY: "site-key",
   TURNSTILE_HOSTNAME: "demo.test",
   BUDGET: {},
 };
 
+const CHAT_PATH = "/openui-chat/api/chat";
+const UNAVAILABLE = { error: "The demo isn't available right now." };
 const PDF_INPUT = { html: "<p>x</p>", filename: "a.pdf" };
 const PASTED_PREFIX =
   "The user wants this HTML rendered to a PDF. Call render_pdf with exactly this HTML. Change it only if the user asked for a change.";
@@ -51,7 +53,7 @@ const chatInit = (body, headers = {}) => ({
 
 const user = (content) => ({ id: "u", role: "user", content });
 const postChat = (fakes, body = { messages: [user("make a pdf")] }, headers) =>
-  send(fakes, "/api/chat", chatInit(body, headers));
+  send(fakes, CHAT_PATH, chatInit(body, headers));
 
 const expectJson = async (response, status, body) => {
   expect(response.status).toBe(status);
@@ -84,39 +86,28 @@ describe("routing", () => {
     expectNothingCalled(fakes);
   });
 
-  it("refuses another method on /api/chat", async () => {
+  it.each([
+    ["GET", CHAT_PATH],
+    ["POST", "/api/config"],
+  ])("refuses %s %s", async (method, path) => {
     const fakes = setup();
 
-    await expectJson(await send(fakes, "/api/chat"), 405, { error: "method not allowed" });
+    await expectJson(await send(fakes, path, { method }), 405, { error: "method not allowed" });
     expectNothingCalled(fakes);
   });
 
-  it.each([["/api/pdf"], ["/api/config/x"], ["/base/api/chat"]])("gives 404 for %s", async (path) => {
-    const fakes = setup();
+  it.each([["/api/chat"], ["/api/pdf"], ["/api/config/x"], ["/openui-chat/api/other"], ["/openui-chat/api/chat/x"]])(
+    "gives 404 for %s",
+    async (path) => {
+      const fakes = setup();
 
-    await expectJson(await send(fakes, path, { method: "POST" }), 404, { error: "not found" });
-    expectNothingCalled(fakes);
-  });
-
-  describe.each([["/base"], ["/base/"]])("with BASE_PATH %s", (BASE_PATH) => {
-    it("answers under the path", async () => {
-      const fakes = setup({ env: { BASE_PATH } });
-
-      await expectJson(await send(fakes, "/base/api/config"), 200, { turnstileSiteKey: "site-key" });
-      await (await send(fakes, "/base/api/chat", chatInit({ messages: [user("pdf")] }))).text();
-      expect(fakes.provider.requests).toHaveLength(1);
-    });
-
-    it("gives 404 at the root", async () => {
-      const fakes = setup({ env: { BASE_PATH } });
-
-      await expectJson(await send(fakes, "/api/config"), 404, { error: "not found" });
-      await expectJson(await send(fakes, "/api/chat", chatInit({ messages: [user("pdf")] })), 404, { error: "not found" });
-    });
-  });
+      await expectJson(await send(fakes, path, chatInit({ messages: [user("pdf")] })), 404, { error: "not found" });
+      expectNothingCalled(fakes);
+    },
+  );
 });
 
-describe("POST /api/chat order", () => {
+describe("POST /openui-chat/api/chat order", () => {
   it.each([
     ["a bad body", "not json"],
     ["a null body", "null"],
@@ -187,7 +178,7 @@ describe("POST /api/chat order", () => {
   it("refuses a missing token without calling Siteverify", async () => {
     const fakes = setup();
 
-    const response = await send(fakes, "/api/chat", { method: "POST", body: JSON.stringify({ messages: [user("pdf")] }) });
+    const response = await send(fakes, CHAT_PATH, { method: "POST", body: JSON.stringify({ messages: [user("pdf")] }) });
 
     await expectJson(response, 403, { error: "Verification failed. Reload and try again." });
     expectNothingCalled(fakes);
@@ -201,11 +192,11 @@ describe("POST /api/chat order", () => {
     stoppedAtTurnstile(fakes);
   });
 
-  it("stops on the rate limit with its line, keyed by address", async () => {
+  it("stops on the rate limit with its line, keyed by address and demo", async () => {
     const fakes = setup({ limit: false });
 
     expect(await textOf(await postChat(fakes))).toEqual([fixedLine(RATE_LIMIT_LINE)]);
-    expect(fakes.limit).toHaveBeenCalledWith({ key: "203.0.113.9" });
+    expect(fakes.limit).toHaveBeenCalledWith({ key: "203.0.113.9:openui-chat" });
     expect(fakes.reserve).not.toHaveBeenCalled();
     expect(fakes.createProvider).not.toHaveBeenCalled();
   });
@@ -374,33 +365,68 @@ describe("POST /api/chat order", () => {
 
 describe("fail closed", () => {
   const without = (name) => ({ env: { [name]: undefined } });
+  const quietErrors = () => vi.spyOn(console, "error").mockImplementation(() => {});
 
-  it.each([
-    "ANTHROPIC_API_KEY",
-    "REVECTO_API_KEY",
-    "TURNSTILE_SECRET",
-    "BUDGET",
-    "RATE_LIMITER",
-    "REVECTO_API_URL",
-    "DAILY_REQUEST_LIMIT",
-    "TURNSTILE_SITE_KEY",
-    "TURNSTILE_HOSTNAME",
-  ])("answers 503 without %s and calls nothing", async (name) => {
-    const fakes = setup(without(name));
+  it.each(["BUDGET", "RATE_LIMITER", "REVECTO_API_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_HOSTNAME", "TURNSTILE_SECRET"])(
+    "answers 503 on every route without the shared %s, logs it and calls nothing",
+    async (name) => {
+      const error = quietErrors();
+      const fakes = setup(without(name));
 
-    await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
-    await expectJson(await send(fakes, "/api/config"), 503, { error: "The demo isn't available right now." });
-    expectNothingCalled(fakes);
+      await expectJson(await postChat(fakes), 503, UNAVAILABLE);
+      await expectJson(await send(fakes, "/api/config"), 503, UNAVAILABLE);
+      await expectJson(await send(fakes, "/elsewhere"), 503, UNAVAILABLE);
+      expectNothingCalled(fakes);
+      expect(error).toHaveBeenCalledWith("demo_unavailable", { demo: "shared", setting: name });
+    },
+  );
+
+  it("names the first missing shared setting", async () => {
+    const error = quietErrors();
+
+    await send(setup({ env: { TURNSTILE_SECRET: undefined, TURNSTILE_SITE_KEY: undefined, RATE_LIMITER: undefined } }), "/api/config");
+
+    expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "shared", setting: "RATE_LIMITER" }]]);
+  });
+
+  it.each(["ANTHROPIC_API_KEY", "REVECTO_API_KEY", "DAILY_LIMIT_CHAT"])(
+    "answers 503 on the chat only without %s, logs it and calls nothing",
+    async (name) => {
+      const error = quietErrors();
+      const fakes = setup(without(name));
+
+      await expectJson(await postChat(fakes), 503, UNAVAILABLE);
+      expectNothingCalled(fakes);
+      expect(error).toHaveBeenCalledWith("demo_unavailable", { demo: "openui-chat", setting: name });
+      await expectJson(await send(fakes, "/api/config"), 200, { turnstileSiteKey: "site-key" });
+    },
+  );
+
+  it("answers 503, not 400, without DAILY_LIMIT_CHAT when the body has no user message", async () => {
+    quietErrors();
+    const fakes = setup(without("DAILY_LIMIT_CHAT"));
+
+    await expectJson(await postChat(fakes, { messages: [] }), 503, UNAVAILABLE);
+  });
+
+  it("names the first missing chat setting", async () => {
+    const error = quietErrors();
+
+    await postChat(setup({ env: { ANTHROPIC_API_KEY: undefined, REVECTO_API_KEY: undefined, DAILY_LIMIT_CHAT: undefined } }));
+
+    expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "openui-chat", setting: "ANTHROPIC_API_KEY" }]]);
   });
 
   it.each(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AI_TOKEN"])(
     "answers 503 without %s for a workers-ai model",
     async (name) => {
+      const error = quietErrors();
       const env = { MODEL: "workers-ai:@cf/x/y", CLOUDFLARE_ACCOUNT_ID: "a", CLOUDFLARE_AI_TOKEN: "t", [name]: undefined };
       const fakes = setup({ env });
 
-      await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
+      await expectJson(await postChat(fakes), 503, UNAVAILABLE);
       expectNothingCalled(fakes);
+      expect(error).toHaveBeenCalledWith("demo_unavailable", { demo: "openui-chat", setting: name });
     },
   );
 
@@ -412,22 +438,27 @@ describe("fail closed", () => {
     expect((await postChat(fakes)).status).toBe(200);
   });
 
-  it("answers 503 on an unknown model prefix", async () => {
-    const fakes = setup({ env: { MODEL: "openai:gpt" } });
+  it("answers 503 on an unknown model prefix and logs MODEL", async () => {
+    const error = quietErrors();
+    const fakes = setup({ env: { MODEL: "openai:gpt", REVECTO_API_KEY: undefined } });
 
-    await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
+    await expectJson(await postChat(fakes), 503, UNAVAILABLE);
     expectNothingCalled(fakes);
+    expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "openui-chat", setting: "MODEL" }]]);
   });
 
-  it.each([["0"], [0], [-1], ["1.5"], [1.5], ["abc"], [""]])("answers 503 on the limit %s", async (limit) => {
-    const fakes = setup({ env: { DAILY_REQUEST_LIMIT: limit } });
+  it.each([["0"], [0], [-1], ["1.5"], [1.5], ["abc"], [""]])("answers 503 on the chat only for the limit %s", async (limit) => {
+    const error = quietErrors();
+    const fakes = setup({ env: { DAILY_LIMIT_CHAT: limit } });
 
-    await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
+    await expectJson(await postChat(fakes), 503, UNAVAILABLE);
     expectNothingCalled(fakes);
+    expect(error).toHaveBeenCalledWith("demo_unavailable", { demo: "openui-chat", setting: "DAILY_LIMIT_CHAT" });
+    expect((await send(fakes, "/api/config")).status).toBe(200);
   });
 
   it.each([[7], ["7"]])("accepts the limit %j and reserves with a number", async (limit) => {
-    const fakes = setup({ env: { DAILY_REQUEST_LIMIT: limit } });
+    const fakes = setup({ env: { DAILY_LIMIT_CHAT: limit } });
 
     await (await postChat(fakes)).text();
 
@@ -451,14 +482,28 @@ describe("fail closed", () => {
     expect(Object.fromEntries(fakes.fetch.mock.calls[0][1].body).secret).toBe("turnstile-from-binding");
   });
 
-  it("treats a secret binding that throws as missing", async () => {
-    const fakes = setup({ env: { REVECTO_API_KEY: { get: () => Promise.reject(new Error("no value")) } } });
+  it.each([
+    ["REVECTO_API_KEY", "openui-chat"],
+    ["TURNSTILE_SECRET", "shared"],
+  ])("treats a %s binding that throws as missing", async (name, demo) => {
+    const error = quietErrors();
+    const fakes = setup({ env: { [name]: { get: () => Promise.reject(new Error("no value")) } } });
 
-    await expectJson(await postChat(fakes), 503, { error: "The demo isn't available right now." });
+    await expectJson(await postChat(fakes), 503, UNAVAILABLE);
     expectNothingCalled(fakes);
+    expect(error).toHaveBeenCalledWith("demo_unavailable", { demo, setting: name });
   });
 
   it("leaves SENTRY_DSN optional", async () => {
     expect((await send(setup(), "/api/config")).status).toBe(200);
+  });
+
+  it("logs nothing when every setting is there", async () => {
+    const error = quietErrors();
+
+    await send(setup(), "/api/config");
+    await (await postChat(setup())).text();
+
+    expect(error).not.toHaveBeenCalled();
   });
 });

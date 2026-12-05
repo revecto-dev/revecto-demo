@@ -18,10 +18,8 @@ import { createVerifier } from "./turnstile.js";
 import { UserMessage } from "./UserMessage.jsx";
 import logoUrl from "./revecto-logo.svg";
 
-const apiUrl = (path) => `${import.meta.env.BASE_URL}api/${path}`;
-
 async function loadVerifier() {
-  const response = await fetch(apiUrl("config")).catch(() => null);
+  const response = await fetch("/api/config").catch(() => null);
   if (response?.status !== 200) return null;
   const { turnstileSiteKey } = await response.json();
   const container = document.createElement("div");
@@ -42,7 +40,7 @@ async function verifiedFetch(input, init) {
 }
 
 const llm = fetchLLM({
-  url: apiUrl("chat"),
+  url: "/openui-chat/api/chat",
   streamAdapter: agUIAdapter(),
   messageFormat: historyFormat,
   fetch: verifiedFetch,
