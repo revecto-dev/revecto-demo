@@ -82,7 +82,7 @@ body {
   background: var(--openui-highlight);
 }
 
-.playground-engine[aria-checked="true"] {
+.playground-engine[aria-pressed="true"] {
   background: var(--openui-interactive-accent-default);
   color: var(--openui-text-accent-primary);
 }

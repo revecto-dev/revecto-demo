@@ -124,14 +124,13 @@ export function PlaygroundPage() {
               </select>
             </div>
             <div className="playground-field">
-              <span id="playground-engine-label">Engine</span>
-              <div className="playground-engines" role="radiogroup" aria-labelledby="playground-engine-label">
+              <span aria-hidden="true">Engine</span>
+              <div className="playground-engines" role="group" aria-label="Engine">
                 {ENGINES.map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
-                    role="radio"
-                    aria-checked={id === state.engine}
+                    aria-pressed={id === state.engine}
                     className="playground-engine"
                     onClick={() => setState(switchEngine(state, id))}
                   >
