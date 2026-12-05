@@ -1,6 +1,6 @@
 # revecto-demo
 
-Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. Nothing is stored on the server.
+Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. The HTML playground at `/playground/` renders your own HTML with the engine you pick. Nothing is stored on the server.
 
 ## Run it
 
@@ -21,6 +21,9 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 - `worker/templates.js`: the template gallery's validation and Revecto call.
 - `document-templates/`: the gallery's template sources.
 - `src/templates/`: the gallery page.
+- `worker/playground.js`: the playground's validation and Revecto call.
+- `playground-examples/`: copies of the docs examples' HTML.
+- `src/playground/`: the playground page.
 - `worker/hosted/guard.js`: the bot check, rate limit and daily budget each hosted demo runs.
 - `src/`: the chat page, the landing styles and the PDF preview.
 
@@ -45,6 +48,7 @@ The hosted Worker gives each demo its own daily budget.
 
 - `DAILY_LIMIT_CHAT`: the chat's daily request limit, a positive integer.
 - `DAILY_LIMIT_TEMPLATES`: the template gallery's daily request limit, a positive integer.
+- `DAILY_LIMIT_PLAYGROUND`: the HTML playground's daily request limit, a positive integer.
 - `TEMPLATE_INVOICE_ID`, `TEMPLATE_RECEIPT_ID`, `TEMPLATE_CERTIFICATE_ID` and `TEMPLATE_REPORT_ID`: the ids of the gallery's saved templates.
 
 ## The renderer
@@ -62,3 +66,8 @@ For each file:
 3. Copy the id from the editor's URL (`/templates/<id>`) into the matching `TEMPLATE_<NAME>_ID`.
 
 When you edit a template in the dashboard, copy it back into `document-templates/`.
+
+## HTML playground
+
+The page at `/playground/` sends the editor's HTML to `POST /v1/convert` with the chosen engine and the example's options.
+`playground-examples/` holds copies of the docs examples' HTML.

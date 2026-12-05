@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/openui-chat/api/*", "/templates/api/*"]
+    "run_worker_first": ["/api/*", "/openui-chat/api/*", "/templates/api/*", "/playground/api/*"]
   },
   "vars": {
     "REVECTO_API_URL": "http://localhost:8789"

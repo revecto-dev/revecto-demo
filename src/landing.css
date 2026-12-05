@@ -86,20 +86,6 @@ a.landing-card:focus-visible {
   color: var(--openui-text-neutral-secondary);
 }
 
-.landing-card-soon {
-  background: var(--openui-sunk);
-}
-
-.landing-soon {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: var(--openui-space-3xs) var(--openui-space-xs);
-  border-radius: var(--openui-radius-full);
-  background: var(--openui-elevated);
-  color: var(--openui-text-neutral-secondary);
-  font-size: var(--openui-font-size-xs);
-}
-
 .landing-footer {
   display: flex;
   flex-wrap: wrap;
