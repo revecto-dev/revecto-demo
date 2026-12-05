@@ -65,7 +65,7 @@ describe("/openui-chat/api/chat routing", () => {
     expect(await response.json()).toEqual({ error: "method not allowed" });
   });
 
-  it.each([["/api/chat"], ["/api/pdf"], ["/openui-chat/api/other"], ["/templates/api/other"]])("returns 404 for %s", async (path) => {
+  it.each([["/api/chat"], ["/api/pdf"], ["/openui-chat/api/other"], ["/templates/api/other"], ["/playground/api/other"]])("returns 404 for %s", async (path) => {
     const response = await call(path, { method: "POST" });
 
     expect(response.status).toBe(404);
@@ -123,6 +123,47 @@ describe("/templates/api/render routing", () => {
 
   it("returns 405 for another method", async () => {
     const response = await call("/templates/api/render", { method: "GET" });
+
+    expect(response.status).toBe(405);
+    expect(await response.json()).toEqual({ error: "method not allowed" });
+  });
+});
+
+describe("/playground/api/render routing", () => {
+  const postPlayground = (body, overrides) =>
+    call("/playground/api/render", { method: "POST", body: JSON.stringify(body) }, overrides);
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([[undefined], [""]])("answers a %j REVECTO_API_KEY with 503 before the body, logging nothing", async (key) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await call("/playground/api/render", { method: "POST", body: "not json" }, { REVECTO_API_KEY: key });
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "REVECTO_API_KEY is not set" });
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("converts without a guard", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const upstream = vi.fn(async () => new Response("%PDF-1.7", { status: 200 }));
+    vi.stubGlobal("fetch", upstream);
+
+    const response = await postPlayground({ html: "<p>Hello</p>", engine: "forme" });
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).filename).toBe("playground.pdf");
+    const [url, init] = upstream.mock.calls[0];
+    expect(url).toBe("http://revecto.test/v1/convert");
+    expect(init.headers.Authorization).toBe("Bearer test-key");
+  });
+
+  it("returns 405 for another method", async () => {
+    const response = await call("/playground/api/render", { method: "GET" });
 
     expect(response.status).toBe(405);
     expect(await response.json()).toEqual({ error: "method not allowed" });
