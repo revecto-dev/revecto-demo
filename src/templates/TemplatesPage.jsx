@@ -156,6 +156,7 @@ export function TemplatesPage() {
               role="radio"
               aria-checked={id === selected}
               className="templates-card"
+              disabled={busy}
               onClick={() => select(id)}
             >
               <span className="templates-card-name">{name}</span>

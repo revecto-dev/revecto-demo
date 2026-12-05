@@ -32,7 +32,7 @@ body {
   cursor: pointer;
 }
 
-.templates-card:hover,
+.templates-card:not(:disabled):hover,
 .templates-card:focus-visible {
   border-color: var(--openui-border-interactive-emphasis);
 }
@@ -149,6 +149,7 @@ body {
   background: var(--openui-highlight);
 }
 
+.templates-card:disabled,
 .templates-primary:disabled,
 .templates-secondary:disabled {
   opacity: 0.5;
