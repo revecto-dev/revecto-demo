@@ -1,0 +1,29 @@
+.demo-header {
+  display: flex;
+  align-items: center;
+  gap: var(--openui-space-s);
+  padding: var(--openui-space-m) var(--openui-space-l);
+  border-bottom: 1px solid var(--openui-border-default);
+}
+
+.demo-header-logo {
+  display: block;
+}
+
+.demo-header h1 {
+  margin: 0;
+  font-family: var(--openui-font-heading);
+  font-size: var(--openui-font-size-lg);
+  line-height: var(--openui-line-height-heading);
+}
+
+.demo-header-back {
+  margin-left: auto;
+  color: var(--openui-text-neutral-secondary);
+  font-size: var(--openui-font-size-sm);
+}
+
+.demo-header-back:hover,
+.demo-header-back:focus-visible {
+  color: var(--openui-text-neutral-primary);
+}

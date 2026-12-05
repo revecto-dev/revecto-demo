@@ -1,0 +1,120 @@
+@import "@openuidev/react-ui/defaults.css";
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--openui-background);
+  color: var(--openui-text-neutral-primary);
+  font-family: var(--openui-font-body);
+  line-height: var(--openui-line-height-body);
+}
+
+.landing {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--openui-space-3xl) var(--openui-space-l);
+}
+
+.landing-header {
+  margin-bottom: var(--openui-space-2xl);
+}
+
+.landing-logo {
+  display: block;
+  margin-bottom: var(--openui-space-l);
+}
+
+.landing h1 {
+  margin: 0;
+  font-family: var(--openui-font-heading);
+  font-size: var(--openui-font-size-3xl);
+  line-height: var(--openui-line-height-heading-large);
+}
+
+.landing-subtitle {
+  margin: var(--openui-space-s) 0 0;
+  color: var(--openui-text-neutral-secondary);
+  font-size: var(--openui-font-size-lg);
+}
+
+.landing-demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--openui-space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-xs);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--openui-space-l);
+  border: 1px solid var(--openui-border-default);
+  border-radius: var(--openui-radius-l);
+  background: var(--openui-foreground);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.landing-card:hover,
+a.landing-card:focus-visible {
+  border-color: var(--openui-border-interactive-emphasis);
+}
+
+.landing-card h2 {
+  margin: 0;
+  font-family: var(--openui-font-heading);
+  font-size: var(--openui-font-size-lg);
+  line-height: var(--openui-line-height-heading);
+}
+
+.landing-card p {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+}
+
+.landing-card-soon {
+  background: var(--openui-sunk);
+}
+
+.landing-soon {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: var(--openui-space-3xs) var(--openui-space-xs);
+  border-radius: var(--openui-radius-full);
+  background: var(--openui-elevated);
+  color: var(--openui-text-neutral-secondary);
+  font-size: var(--openui-font-size-xs);
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--openui-space-l);
+  padding: var(--openui-space-l);
+  border-top: 1px solid var(--openui-border-default);
+  font-size: var(--openui-font-size-sm);
+}
+
+.landing-footer a {
+  color: var(--openui-text-neutral-secondary);
+}
+
+.landing-footer a:hover,
+.landing-footer a:focus-visible {
+  color: var(--openui-text-neutral-primary);
+}

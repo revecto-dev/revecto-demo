@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Receipt</title>
+<style>
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    font-family: Helvetica;
+    font-size: 9pt;
+    color: #111827;
+  }
+
+  .receipt {
+    width: 80mm;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .shop {
+    font-size: 14pt;
+    font-weight: bold;
+  }
+
+  .rule {
+    border-top: 1px dashed #6b7280;
+    margin-top: 3mm;
+    margin-bottom: 3mm;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding-top: 1mm;
+    padding-bottom: 1mm;
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .total td {
+    font-size: 11pt;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+  <div class="receipt">
+    <div class="center shop">{{store_name}}</div>
+    <div class="rule"></div>
+    <div>{{date}}</div>
+    <div class="rule"></div>
+    <table>
+      {{#items}}<tr><td>{{quantity}} x {{name}}</td><td class="num">{{amount}}</td></tr>{{/items}}
+    </table>
+    <div class="rule"></div>
+    <table>
+      <tr class="total"><td>Total</td><td class="num">{{total}}</td></tr>
+      <tr><td>Paid by {{payment_method}}</td><td class="num">{{total}}</td></tr>
+    </table>
+    <div class="rule"></div>
+    <div class="center">Thank you for your visit.</div>
+  </div>
+</body>
+</html>
