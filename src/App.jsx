@@ -14,30 +14,9 @@ import { openuiChatLibrary } from "@openuidev/react-ui/genui-lib";
 import { historyFormat } from "./history-format.js";
 import { download, pdfBlob, viewerSrc } from "./pdf-file.js";
 import { PdfPreview } from "./PdfPreview.jsx";
-import { createVerifier } from "./turnstile.js";
 import { UserMessage } from "./UserMessage.jsx";
+import { verifiedFetch } from "./verified-fetch.js";
 import logoUrl from "./revecto-logo.svg";
-
-async function loadVerifier() {
-  const response = await fetch("/api/config").catch(() => null);
-  if (response?.status !== 200) return null;
-  const { turnstileSiteKey } = await response.json();
-  const container = document.createElement("div");
-  container.className = "turnstile-widget";
-  document.body.append(container);
-  return createVerifier(turnstileSiteKey, container);
-}
-
-// Holds a rejection until a send awaits it, which then shows it as the thread error.
-const verifier = loadVerifier();
-verifier.catch(() => {});
-
-/** Adds a fresh Turnstile token to each send when the server configures a widget. */
-async function verifiedFetch(input, init) {
-  const widget = await verifier;
-  if (widget === null) return fetch(input, init);
-  return fetch(input, { ...init, headers: { ...init?.headers, "x-turnstile-token": await widget.token() } });
-}
 
 const llm = fetchLLM({
   url: "/openui-chat/api/chat",

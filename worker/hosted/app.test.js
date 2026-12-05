@@ -10,12 +10,19 @@ const baseEnv = {
   TURNSTILE_SECRET: "turnstile-secret",
   REVECTO_API_URL: "http://revecto.test",
   DAILY_LIMIT_CHAT: 50,
+  DAILY_LIMIT_TEMPLATES: 40,
+  TEMPLATE_INVOICE_ID: "invoice-id",
+  TEMPLATE_RECEIPT_ID: "receipt-id",
+  TEMPLATE_CERTIFICATE_ID: "certificate-id",
+  TEMPLATE_REPORT_ID: "report-id",
   TURNSTILE_SITE_KEY: "site-key",
   TURNSTILE_HOSTNAME: "demo.test",
   BUDGET: {},
 };
 
 const CHAT_PATH = "/openui-chat/api/chat";
+const TEMPLATES_PATH = "/templates/api/render";
+const REVECTO_URL = "http://revecto.test";
 const UNAVAILABLE = { error: "The demo isn't available right now." };
 const PDF_INPUT = { html: "<p>x</p>", filename: "a.pdf" };
 const PASTED_PREFIX =
@@ -27,7 +34,9 @@ const WRITTEN_PREFIX =
 function setup({ env = {}, siteverify = { success: true, hostname: "demo.test" }, limit = true, budget = true, provider } = {}) {
   const fakes = {
     provider: provider ?? fakeProvider([textTurn()]),
-    fetch: vi.fn(async () => Response.json(siteverify)),
+    fetch: vi.fn(async (url) =>
+      String(url).startsWith(REVECTO_URL) ? new Response("%PDF-1.7", { status: 200 }) : Response.json(siteverify),
+    ),
     reserve: vi.fn(async () => ({ ok: budget })),
     limit: vi.fn(async () => ({ success: limit })),
     onError: vi.fn(),
@@ -50,6 +59,13 @@ const chatInit = (body, headers = {}) => ({
   headers: { "x-turnstile-token": "token", "CF-Connecting-IP": "203.0.113.9", ...headers },
   body: typeof body === "string" ? body : JSON.stringify(body),
 });
+
+const CERTIFICATE = {
+  template: "certificate",
+  fields: { recipient: "Jane Doe", title: "Advanced PDF Automation", date: "December 5, 2026", issuer: "Revecto Academy" },
+};
+const postTemplates = (fakes, body = CERTIFICATE, headers) => send(fakes, TEMPLATES_PATH, chatInit(body, headers));
+const revectoCalls = (fakes) => fakes.fetch.mock.calls.filter(([url]) => String(url).startsWith(REVECTO_URL));
 
 const user = (content) => ({ id: "u", role: "user", content });
 const postChat = (fakes, body = { messages: [user("make a pdf")] }, headers) =>
@@ -88,6 +104,7 @@ describe("routing", () => {
 
   it.each([
     ["GET", CHAT_PATH],
+    ["GET", TEMPLATES_PATH],
     ["POST", "/api/config"],
   ])("refuses %s %s", async (method, path) => {
     const fakes = setup();
@@ -96,7 +113,15 @@ describe("routing", () => {
     expectNothingCalled(fakes);
   });
 
-  it.each([["/api/chat"], ["/api/pdf"], ["/api/config/x"], ["/openui-chat/api/other"], ["/openui-chat/api/chat/x"]])(
+  it.each([
+    ["/api/chat"],
+    ["/api/pdf"],
+    ["/api/config/x"],
+    ["/openui-chat/api/other"],
+    ["/openui-chat/api/chat/x"],
+    ["/templates/api/other"],
+    ["/templates/api/render/x"],
+  ])(
     "gives 404 for %s",
     async (path) => {
       const fakes = setup();
@@ -363,6 +388,74 @@ describe("POST /openui-chat/api/chat order", () => {
   });
 });
 
+describe("POST /templates/api/render", () => {
+  it("runs the guard for templates with its own limit, then renders", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fakes = setup();
+
+    const response = await postTemplates(fakes);
+
+    expect(response.status).toBe(200);
+    expect((await response.json()).filename).toBe("certificate.pdf");
+    expect(fakes.limit).toHaveBeenCalledWith({ key: "203.0.113.9:templates" });
+    expect(fakes.reserve).toHaveBeenCalledWith(40);
+    const [[url, init]] = revectoCalls(fakes);
+    expect(url).toBe("http://revecto.test/v1/render");
+    expect(init.headers.Authorization).toBe("Bearer revecto-key");
+    expect(JSON.parse(init.body).template_id).toBe("certificate-id");
+  });
+
+  it("refuses a failed Turnstile check before rendering", async () => {
+    const fakes = setup({ siteverify: { success: false, hostname: "demo.test" } });
+
+    await expectJson(await postTemplates(fakes), 403, { error: "Verification failed. Reload and try again." });
+    expect(fakes.limit).not.toHaveBeenCalled();
+    expect(revectoCalls(fakes)).toEqual([]);
+  });
+
+  it("answers the rate limit with 429 and its line", async () => {
+    const fakes = setup({ limit: false });
+
+    await expectJson(await postTemplates(fakes), 429, { error: RATE_LIMIT_LINE });
+    expect(fakes.reserve).not.toHaveBeenCalled();
+    expect(revectoCalls(fakes)).toEqual([]);
+  });
+
+  it("answers an exhausted budget with 429 and its line", async () => {
+    const fakes = setup({ budget: false });
+
+    await expectJson(await postTemplates(fakes), 429, { error: DAILY_LIMIT_LINE });
+    expect(revectoCalls(fakes)).toEqual([]);
+  });
+
+  it("checks the body after the guard", async () => {
+    const fakes = setup();
+
+    await expectJson(await postTemplates(fakes, "not json"), 400, { error: "invalid request" });
+    expect(fakes.reserve).toHaveBeenCalledOnce();
+  });
+
+  it("passes a failed render to onError", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fakes = setup();
+    fakes.fetch.mockImplementation(async (url) =>
+      String(url).startsWith(REVECTO_URL) ? new Response("x", { status: 500 }) : Response.json({ success: true, hostname: "demo.test" }),
+    );
+
+    expect((await postTemplates(fakes)).status).toBe(502);
+    expect(fakes.onError).toHaveBeenCalledOnce();
+  });
+
+  it("reads REVECTO_API_KEY from a binding", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fakes = setup({ env: { REVECTO_API_KEY: { get: async () => "revecto-from-binding" } } });
+
+    await postTemplates(fakes);
+
+    expect(revectoCalls(fakes)[0][1].headers.Authorization).toBe("Bearer revecto-from-binding");
+  });
+});
+
 describe("fail closed", () => {
   const without = (name) => ({ env: { [name]: undefined } });
   const quietErrors = () => vi.spyOn(console, "error").mockImplementation(() => {});
@@ -492,6 +585,39 @@ describe("fail closed", () => {
     await expectJson(await postChat(fakes), 503, UNAVAILABLE);
     expectNothingCalled(fakes);
     expect(error).toHaveBeenCalledWith("demo_unavailable", { demo, setting: name });
+  });
+
+  it.each([[undefined], ["0"], [1.5], ["abc"]])(
+    "answers 503 on the templates only for DAILY_LIMIT_TEMPLATES %j, logs it and calls nothing",
+    async (limit) => {
+      const error = quietErrors();
+      const fakes = setup({ env: { DAILY_LIMIT_TEMPLATES: limit } });
+
+      await expectJson(await postTemplates(fakes), 503, UNAVAILABLE);
+      expectNothingCalled(fakes);
+      expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "templates", setting: "DAILY_LIMIT_TEMPLATES" }]]);
+      await expectJson(await send(fakes, "/api/config"), 200, { turnstileSiteKey: "site-key" });
+      expect((await postChat(fakes)).status).toBe(200);
+    },
+  );
+
+  it("checks REVECTO_API_KEY before DAILY_LIMIT_TEMPLATES for the templates", async () => {
+    const error = quietErrors();
+    const fakes = setup({ env: { REVECTO_API_KEY: undefined, DAILY_LIMIT_TEMPLATES: undefined } });
+
+    await expectJson(await postTemplates(fakes), 503, UNAVAILABLE);
+    expectNothingCalled(fakes);
+    expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "templates", setting: "REVECTO_API_KEY" }]]);
+  });
+
+  it.each([[undefined], [""]])("answers 503 for an invoice with TEMPLATE_INVOICE_ID %j and logs it", async (id) => {
+    const error = quietErrors();
+    const fakes = setup({ env: { TEMPLATE_INVOICE_ID: id } });
+
+    await expectJson(await postTemplates(fakes, { template: "invoice", fields: {} }), 503, UNAVAILABLE);
+    expect(error.mock.calls).toEqual([["demo_unavailable", { demo: "templates", setting: "TEMPLATE_INVOICE_ID" }]]);
+    expect(fakes.onError).not.toHaveBeenCalled();
+    expect(revectoCalls(fakes)).toEqual([]);
   });
 
   it("leaves SENTRY_DSN optional", async () => {

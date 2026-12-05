@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{title}}</title>
+<style>
+  @page {
+    margin: 25mm 18mm;
+  }
+
+  body {
+    font-family: Helvetica;
+    font-size: 10pt;
+    color: #111827;
+  }
+
+  h1 {
+    font-size: 20pt;
+    margin-top: 0;
+    margin-bottom: 2mm;
+  }
+
+  h2 {
+    font-size: 12pt;
+    font-weight: normal;
+    color: #6b7280;
+    margin-top: 0;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    margin-bottom: 8mm;
+  }
+
+  svg rect {
+    fill: #1d4ed8;
+  }
+
+  svg text {
+    font-size: 12px;
+    fill: #374151;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: 3.5mm 2mm;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .total td {
+    font-weight: bold;
+    background-color: #f3f4f6;
+  }
+</style>
+</head>
+<body>
+  <h1>{{title}}</h1>
+  <h2>{{period}}</h2>
+
+  <svg viewBox="0 0 600 260">
+    {{#rows}}<rect x="{{x}}" y="{{y}}" width="60" height="{{h}}"/><text x="{{cx}}" y="{{vy}}" text-anchor="middle">{{value}}</text><text x="{{cx}}" y="245" text-anchor="middle">{{label}}</text>{{/rows}}
+  </svg>
+
+  <table>
+    {{#rows}}<tr><td>{{label}}</td><td>{{value}}</td></tr>{{/rows}}
+    <tr class="total"><td>Total</td><td>{{total}}</td></tr>
+  </table>
+</body>
+</html>

@@ -21,3 +21,4 @@ export const DOCUMENT_TOO_LONG_LINE = "Document too long. Try a shorter one.";
 export const RENDER_FAILED_LINE = "Rendering failed. Try again in a moment.";
 export const RENDER_REFUSED_TWICE_LINE = "This document couldn't be rendered. Try again.";
 export const FORME_REFUSED_LINE = "Forme can't render this document.";
+export const RENDER_TOO_LARGE_LINE = "This document is too large or too slow to render. Try a smaller one.";
