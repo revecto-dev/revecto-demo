@@ -1,8 +1,10 @@
 import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
 
 export default defineConfig({
+  plugins: [react()],
   test: {
     environment: "node",
-    include: ["worker/**/*.test.js", "src/**/*.test.js"],
+    include: ["worker/**/*.test.js", "src/**/*.test.js", "src/**/*.test.jsx"],
   },
 });

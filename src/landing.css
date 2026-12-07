@@ -28,9 +28,13 @@ body {
   margin-bottom: var(--openui-space-2xl);
 }
 
+.landing-home {
+  display: inline-block;
+  margin-bottom: var(--openui-space-l);
+}
+
 .landing-logo {
   display: block;
-  margin-bottom: var(--openui-space-l);
 }
 
 .landing h1 {
@@ -44,6 +48,22 @@ body {
   margin: var(--openui-space-s) 0 0;
   color: var(--openui-text-neutral-secondary);
   font-size: var(--openui-font-size-lg);
+}
+
+.landing-cta {
+  display: inline-block;
+  margin-top: var(--openui-space-l);
+  padding: var(--openui-space-xs) var(--openui-space-m);
+  border: 1px solid var(--openui-border-accent);
+  border-radius: var(--openui-radius-l);
+  background: var(--openui-interactive-accent-default);
+  color: var(--openui-text-accent-primary);
+  text-decoration: none;
+}
+
+.landing-cta:hover,
+.landing-cta:focus-visible {
+  background: var(--openui-interactive-accent-hover);
 }
 
 .landing-demos {

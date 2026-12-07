@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DemoHeader } from "../demo-header.jsx";
-import { PdfPreview } from "../PdfPreview.jsx";
-import { download, pdfBlob } from "../pdf-file.js";
+import { PdfPages } from "../PdfPages.jsx";
+import { download } from "../pdf-file.js";
 import { verifiedFetch } from "../verified-fetch.js";
+import { CodeEditor } from "./code-editor.jsx";
 import { EXAMPLES } from "./examples.js";
 import { chooseExample, editHtml, optionsText, switchEngine } from "./state.js";
 
@@ -18,12 +19,7 @@ function Result({ result }) {
   const { filename, pdf_base64: pdfBase64, engine, render_ms: renderMs, skipped } = result;
   return (
     <div className="playground-result">
-      <PdfPreview
-        filename={filename}
-        bytes={pdfBlob(pdfBase64).size}
-        pdfBase64={pdfBase64}
-        onOpen={() => download(filename, pdfBase64)}
-      />
+      <PdfPages pdfBase64={pdfBase64} />
       <div className="playground-actions">
         <button type="button" className="playground-primary" onClick={() => download(filename, pdfBase64)}>
           Download PDF
@@ -81,6 +77,8 @@ async function renderHtml({ html, engine, options }) {
 export function PlaygroundPage() {
   const [state, setState] = useState(() => chooseExample(EXAMPLES[0]));
   const [busy, setBusy] = useState(false);
+  // Set synchronously, so a second submit before the next render sees the render in flight.
+  const busyRef = useRef(false);
   const [outcome, setOutcome] = useState(null);
 
   const shownOptions = optionsText(state.options);
@@ -90,7 +88,9 @@ export function PlaygroundPage() {
   };
 
   const submit = async (event) => {
-    event.preventDefault();
+    event?.preventDefault();
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setOutcome(null);
     try {
@@ -98,6 +98,7 @@ export function PlaygroundPage() {
     } catch (error) {
       setOutcome({ error: error?.message || FALLBACK_ERROR });
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
@@ -141,14 +142,7 @@ export function PlaygroundPage() {
             </div>
             {shownOptions && <p className="playground-options">{shownOptions}</p>}
           </div>
-          <textarea
-            className="playground-html"
-            aria-label="HTML"
-            rows={30}
-            spellCheck={false}
-            value={state.html}
-            onChange={(event) => setState(editHtml(state, event.target.value))}
-          />
+          <CodeEditor value={state.html} onChange={(html) => setState(editHtml(state, html))} onSubmit={() => submit()} />
           <button type="submit" className="playground-primary" disabled={busy}>
             {busy ? "Rendering…" : "Render PDF"}
           </button>

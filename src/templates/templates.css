@@ -42,6 +42,21 @@ body {
   box-shadow: 0 0 0 1px var(--openui-border-accent-emphasis);
 }
 
+.templates-card-thumb {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: 120px;
+  overflow: hidden;
+}
+
+.templates-card-thumb canvas {
+  display: block;
+  width: 160px;
+  height: auto;
+  background: #fff;
+}
+
 .templates-card-name {
   font-family: var(--openui-font-heading);
   font-weight: var(--openui-font-weight-medium);
