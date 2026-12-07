@@ -144,6 +144,19 @@ function checkFields(specs, input, prefix = "") {
   return { value };
 }
 
+/**
+ * The `/v1/render` body for a template's fields: `{ body }` with `template_uuid` as `template_id`,
+ * the built `data`, the engine and the template's options, or `{ invalid }` naming the first bad
+ * field. Throws on an unknown template id.
+ */
+export function renderRequest(templateId, templateUuid, fields) {
+  if (!Object.hasOwn(TEMPLATES, templateId)) throw new Error(`unknown template: ${templateId}`);
+  const { engine, options, fields: specs, data: buildData } = TEMPLATES[templateId];
+  const checked = checkFields(specs, fields);
+  if (checked.invalid) return { invalid: checked.invalid };
+  return { body: { template_id: templateUuid, data: buildData(checked.value), engine, ...(options && { options }) } };
+}
+
 async function readBody(request) {
   try {
     return await request.json();
@@ -176,12 +189,12 @@ export async function handleTemplates(request, env, deps) {
   if (!isPlainObject(body.fields)) return Response.json({ error: "fields is invalid." }, { status: 400 });
 
   const template = body.template;
-  const { engine, options, setting, fields, data: buildData } = TEMPLATES[template];
+  const { engine, options, setting } = TEMPLATES[template];
   if (!env[setting]) return deps.missingSetting(setting);
 
-  const checked = checkFields(fields, body.fields);
-  if (checked.invalid) return Response.json({ error: `${checked.invalid} is invalid.` }, { status: 400 });
-  const data = buildData(checked.value);
+  const { invalid, body: renderBody } = renderRequest(template, env[setting], body.fields);
+  if (invalid) return Response.json({ error: `${invalid} is invalid.` }, { status: 400 });
+  const { data } = renderBody;
   const withOptions = options ? { options } : {};
 
   const answer = (status, payload, renderMs) => {
@@ -195,7 +208,7 @@ export async function handleTemplates(request, env, deps) {
     response = await doFetch(`${env.REVECTO_API_URL}/v1/render`, {
       method: "POST",
       headers: { Authorization: `Bearer ${env.REVECTO_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ template_id: env[setting], data, engine, ...withOptions }),
+      body: JSON.stringify(renderBody),
     });
     if (response.status === 200) bytes = new Uint8Array(await response.arrayBuffer());
   } catch (error) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DemoHeader } from "../demo-header.jsx";
-import { PdfPreview } from "../PdfPreview.jsx";
+import { FirstPage, PdfPreview } from "../PdfPreview.jsx";
 import { download, pdfBlob } from "../pdf-file.js";
 import { verifiedFetch } from "../verified-fetch.js";
 import { apiCallCommand } from "./api-call.js";
@@ -159,6 +159,9 @@ export function TemplatesPage() {
               disabled={busy}
               onClick={() => select(id)}
             >
+              <span className="templates-card-thumb">
+                <FirstPage url={`/samples/${id}.pdf`} width={160} fallback={null} />
+              </span>
               <span className="templates-card-name">{name}</span>
               <span className="templates-card-description">{description}</span>
             </button>

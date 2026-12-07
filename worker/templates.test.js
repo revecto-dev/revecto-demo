@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FORME_REFUSED_LINE, RENDER_FAILED_LINE, RENDER_TOO_LARGE_LINE } from "./config.js";
-import { handleTemplates } from "./templates.js";
+import { handleTemplates, renderRequest } from "./templates.js";
 
 const env = {
   REVECTO_API_URL: "http://revecto.test",
@@ -438,5 +438,37 @@ describe("responses", () => {
       status: 502,
       render_ms: null,
     });
+  });
+});
+
+describe("renderRequest", () => {
+  it("adds the receipt's A5 paper size", () => {
+    const { body } = renderRequest("receipt", "receipt-uuid", SAMPLES.receipt);
+
+    expect(body.template_id).toBe("receipt-uuid");
+    expect(body.engine).toBe("forme");
+    expect(body.options).toEqual({ paper_size: "A5" });
+    expect(body.data.total).toBe("€9.80");
+  });
+
+  it("adds the certificate's landscape option", () => {
+    const { body } = renderRequest("certificate", "certificate-uuid", SAMPLES.certificate);
+
+    expect(body).toEqual({ template_id: "certificate-uuid", data: SAMPLES.certificate, engine: "chromium", options: { landscape: true } });
+  });
+
+  it("sends no options for the invoice", () => {
+    const { body } = renderRequest("invoice", "invoice-uuid", SAMPLES.invoice);
+
+    expect(body).not.toHaveProperty("options");
+    expect(Object.keys(body)).toEqual(["template_id", "data", "engine"]);
+  });
+
+  it("names the first invalid field", () => {
+    expect(renderRequest("invoice", "invoice-uuid", { ...SAMPLES.invoice, tax_rate: 51 })).toEqual({ invalid: "tax_rate" });
+  });
+
+  it("throws on an unknown template", () => {
+    expect(() => renderRequest("poster", "poster-uuid", {})).toThrow("unknown template: poster");
   });
 });

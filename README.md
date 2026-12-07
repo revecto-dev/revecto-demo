@@ -67,7 +67,10 @@ For each file:
 
 When you edit a template in the dashboard, copy it back into `document-templates/`.
 
+The gallery cards show the first page of `public/samples/<id>.pdf`. `npm run samples` renders the four samples with `REVECTO_API_KEY` and the four `TEMPLATE_<NAME>_ID` values from the environment (and `REVECTO_API_URL`, default `https://api.eu.revecto.dev`) and writes them to `public/samples/`; run it again after you change a template.
+
 ## HTML playground
 
 The page at `/playground/` sends the editor's HTML to `POST /v1/convert` with the chosen engine and the example's options.
+The editor is CodeMirror; "Render PDF" or Cmd/Ctrl+Enter renders it, and the result shows every page.
 `playground-examples/` holds copies of the docs examples' HTML.
