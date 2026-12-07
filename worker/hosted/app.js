@@ -6,6 +6,7 @@ import { handleTemplates } from "../templates.js";
 import { DAILY_LIMIT_VARS, guard } from "./guard.js";
 import { isPastedHtml } from "./pasted-html.js";
 import { isDocumentRequest } from "./pre-check.js";
+import { withSecurityHeaders } from "./security-headers.js";
 
 const MAX_INPUT_CHARS = 30000;
 const HOSTED_MAX_TOKENS = 12000;
@@ -168,14 +169,7 @@ const handleHostedPlayground = (request, sharedEnv, deps) =>
     handlePlayground(req, env, { fetch: deps.fetch, onError: deps.onError }),
   );
 
-/**
- * The public deployment's request handler: `GET /api/config`, the chat at
- * `POST /openui-chat/api/chat`, the template gallery at `POST /templates/api/render` and the HTML
- * playground at `POST /playground/api/render`, behind a bot check, a rate limit, a daily budget per
- * demo, and for the chat a pre-check and the PDF-only rule. A missing shared setting gives 503 on every route; a missing demo
- * setting gives 503 on that demo's route only.
- */
-export async function handleHosted(request, env, deps = {}) {
+async function route(request, env, deps) {
   const shared = await resolveShared(env);
   if (shared.missing) return unavailable("shared", shared.missing);
 
@@ -197,4 +191,15 @@ export async function handleHosted(request, env, deps = {}) {
     return handleHostedPlayground(request, shared.env, deps);
   }
   return json({ error: "not found" }, 404);
+}
+
+/**
+ * The public deployment's request handler: `GET /api/config`, the chat at
+ * `POST /openui-chat/api/chat`, the template gallery at `POST /templates/api/render` and the HTML
+ * playground at `POST /playground/api/render`, behind a bot check, a rate limit, a daily budget per
+ * demo, and for the chat a pre-check and the PDF-only rule. A missing shared setting gives 503 on every route; a missing demo
+ * setting gives 503 on that demo's route only. Every response it returns carries the security headers.
+ */
+export async function handleHosted(request, env, deps = {}) {
+  return withSecurityHeaders(await route(request, env, deps));
 }

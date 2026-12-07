@@ -3,6 +3,7 @@ import { fixedLine } from "../chat.js";
 import { DAILY_LIMIT_LINE, NOT_A_PDF_LINE, RATE_LIMIT_LINE } from "../config.js";
 import { SUMMARY, fakeProvider, readEvents, textTurn, toolTurn } from "../test-support.js";
 import { handleHosted } from "./app.js";
+import { SECURITY_HEADERS } from "./security-headers.js";
 
 const baseEnv = {
   ANTHROPIC_API_KEY: "claude-key",
@@ -732,5 +733,28 @@ describe("fail closed", () => {
     await (await postChat(setup())).text();
 
     expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("security headers", () => {
+  const expectSecured = (response) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(response.headers.get(name)).toBe(value);
+  };
+
+  it("are set on GET /api/config", async () => {
+    const response = await send(setup(), "/api/config");
+
+    expect(response.status).toBe(200);
+    expectSecured(response);
+  });
+
+  it.each([
+    ["templates", postTemplates],
+    ["playground", postPlayground],
+  ])("are set on the %s render API's 403", async (_demo, post) => {
+    const response = await post(setup({ siteverify: { success: false, hostname: "demo.test" } }));
+
+    expect(response.status).toBe(403);
+    expectSecured(response);
   });
 });
