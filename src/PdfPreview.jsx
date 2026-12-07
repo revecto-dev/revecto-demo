@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-
-GlobalWorkerOptions.workerSrc = workerUrl;
+import { openPdf } from "./pdf-document.js";
 
 const PREVIEW_WIDTH_PX = 280;
 
@@ -13,7 +10,7 @@ function FirstPage({ pdfBase64 }) {
   useEffect(() => {
     let cancelled = false;
     let renderTask = null;
-    const loadingTask = getDocument({ data: Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0)) });
+    const loadingTask = openPdf(Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0)));
 
     (async () => {
       const page = await (await loadingTask.promise).getPage(1);
