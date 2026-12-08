@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,10 @@ import { Input } from "@/components/ui/input";
 import { PreviewToolbar } from "@/components/ui/preview-toolbar";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { DemoHeader } from "../demo-header.jsx";
+import { useLeaveGuard } from "../leave-guard.js";
 import { SOURCES } from "../links.js";
 import { PdfPages } from "../PdfPages.jsx";
 import { FirstPage } from "../PdfPreview.jsx";
@@ -23,6 +25,13 @@ const FALLBACK_ERROR = "Something went wrong. Try again.";
 const mono = "font-mono text-xs text-text-secondary";
 
 const initialValues = () => Object.fromEntries(TEMPLATES.map(({ id, sample }) => [id, structuredClone(sample)]));
+const SAMPLE_VALUES = JSON.stringify(initialValues());
+
+/** The template `?template=<id>` names, or the first one. */
+const templateFor = (search) => {
+  const id = new URLSearchParams(search).get("template");
+  return TEMPLATES.some((template) => template.id === id) ? id : TEMPLATES[0].id;
+};
 
 // One fetch per sample for the page's lifetime, shared by every viewer that shows it.
 const samples = new Map();
@@ -108,7 +117,7 @@ function numberColumnWidth(cell, sampleRows) {
  * leave. In a container narrower than 26rem each row stacks instead: the text cells on their own
  * line, then the numbers, each under its own visible label.
  */
-function ListField({ template, field, rows, sampleRows, onChange }) {
+function ListField({ template, field, rows, sampleRows, onChange, onRemove }) {
   const setCell = (index, name, value) => onChange(rows.map((row, i) => (i === index ? { ...row, [name]: value } : row)));
   const headingId = `${template}-${field.name}-heading`;
   const numbers = field.fields.filter((cell) => cell.type === "number").length;
@@ -128,7 +137,7 @@ function ListField({ template, field, rows, sampleRows, onChange }) {
         <thead className="hidden @min-[26rem]:table-header-group">
           <tr>
             {field.fields.map((cell) => (
-              <th key={cell.name} scope="col" className={`${mono} px-1 font-normal whitespace-nowrap ${cell.type === "number" ? "text-right" : "text-left"}`}>
+              <th key={cell.name} scope="col" className={`${mono} px-1 font-medium whitespace-nowrap ${cell.type === "number" ? "text-right" : "text-left"}`}>
                 {cell.label}
               </th>
             ))}
@@ -145,7 +154,7 @@ function ListField({ template, field, rows, sampleRows, onChange }) {
                   key={cell.name}
                   className={`flex flex-col gap-1 @min-[26rem]:table-cell @min-[26rem]:px-1 @min-[26rem]:align-middle ${cell.type === "number" ? "" : "col-span-full"}`}
                 >
-                  <span className={`${mono} @min-[26rem]:hidden`} aria-hidden="true">
+                  <span className={`${mono} font-medium @min-[26rem]:hidden`} aria-hidden="true">
                     {cell.label}
                   </span>
                   <Control
@@ -163,7 +172,7 @@ function ListField({ template, field, rows, sampleRows, onChange }) {
                   size="icon-sm"
                   aria-label={`Remove row ${index + 1}`}
                   disabled={rows.length <= field.min}
-                  onClick={() => onChange(rows.filter((_, i) => i !== index))}
+                  onClick={() => onRemove(index)}
                 >
                   <XIcon />
                 </Button>
@@ -194,10 +203,10 @@ async function renderTemplate(template, values) {
 function status(busy, result) {
   if (busy) return "Creating…";
   if (!result) return "Showing the sample PDF";
-  return typeof result.render_ms === "number" ? `Rendered in ${result.render_ms} ms` : "Rendered";
+  return typeof result.render_ms === "number" ? `Created in ${result.render_ms} ms` : "Created";
 }
 
-function FormPane({ template, values, onChange, busy, outcome, onSubmit }) {
+function FormPane({ template, values, onChange, onRemoveRow, busy, outcome, onSubmit }) {
   const result = outcome?.result;
   return (
     <form className="flex min-h-0 flex-col border-b bg-card md:border-e md:border-b-0" noValidate onSubmit={onSubmit}>
@@ -220,6 +229,7 @@ function FormPane({ template, values, onChange, busy, outcome, onSubmit }) {
               rows={values[field.name]}
               sampleRows={template.sample[field.name]}
               onChange={(rows) => onChange(field.name, rows)}
+              onRemove={(index) => onRemoveRow(field, index)}
             />
           ) : (
             <SingleField
@@ -278,7 +288,7 @@ function ViewerPane({ template, result }) {
   return (
     <section className="flex h-[70vh] min-h-0 flex-col md:h-auto" aria-label="PDF preview">
       <PreviewToolbar
-        className="h-12 shrink-0 flex-nowrap py-0"
+        className="h-12 shrink-0 flex-nowrap py-0 [&_[data-slot=preview-toolbar-pages]]:whitespace-nowrap"
         title={filename}
         page={page}
         pageCount={pageCount}
@@ -286,7 +296,7 @@ function ViewerPane({ template, result }) {
         onZoomChange={setZoom}
         onDownload={bytes ? () => saveBlob(filename, new Blob([bytes], { type: "application/pdf" })) : undefined}
       >
-        <span className={`${mono} hidden rounded-sm border px-2 py-0.5 sm:inline`}>{template.page}</span>
+        <span className={`${mono} hidden shrink-0 rounded-sm border px-2 py-0.5 whitespace-nowrap xl:inline`}>{template.page}</span>
       </PreviewToolbar>
       <div className="bg-grid relative min-h-0 flex-1 overflow-hidden bg-background">
         {failed ? (
@@ -335,20 +345,49 @@ function RailTab({ template, vertical }) {
  * row of tabs above the form and the viewer.
  */
 export function TemplatesPage() {
-  const [selected, setSelected] = useState(TEMPLATES[0].id);
+  const [selected, setSelected] = useState(() => templateFor(window.location.search));
   const [values, setValues] = useState(initialValues);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState({});
   const [outcomes, setOutcomes] = useState({});
   const vertical = useMediaQuery("lg");
+  const edited = useMemo(() => JSON.stringify(values) !== SAMPLE_VALUES, [values]);
+  useLeaveGuard(edited);
 
-  const setValue = (name, value) => setValues((previous) => ({ ...previous, [selected]: { ...previous[selected], [name]: value } }));
+  const select = (id) => {
+    setSelected(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("template", id);
+    window.history.replaceState(null, "", url);
+  };
+
+  const setField = (id, name, update) =>
+    setValues((previous) => ({ ...previous, [id]: { ...previous[id], [name]: update(previous[id][name]) } }));
+
+  const setValue = (name, value) => setField(selected, name, () => value);
+
+  // A removed row can be put back at its place from the toast, as long as the list has room for it.
+  const removeRow = (field, index) => {
+    const id = selected;
+    const row = values[id][field.name][index];
+    setField(id, field.name, (rows) => rows.filter((_, i) => i !== index));
+    const toastId = toastManager.add({
+      title: `Row ${index + 1} removed`,
+      actionProps: {
+        children: "Undo",
+        onClick: () => {
+          setField(id, field.name, (rows) => (rows.length < field.max ? [...rows.slice(0, index), row, ...rows.slice(index)] : rows));
+          toastManager.close(toastId);
+        },
+      },
+    });
+  };
 
   const submit = async (event) => {
     event.preventDefault();
-    if (busy) return;
     const template = TEMPLATES.find(({ id }) => id === selected);
     const { id } = template;
-    setBusy(true);
+    if (busy[id]) return;
+    setBusy((previous) => ({ ...previous, [id]: true }));
     setOutcomes((previous) => ({ ...previous, [id]: { result: previous[id]?.result } }));
     let outcome;
     try {
@@ -358,7 +397,7 @@ export function TemplatesPage() {
     }
     // A failed render keeps the last rendered PDF on screen.
     setOutcomes((previous) => ({ ...previous, [id]: outcome.result ? outcome : { ...outcome, result: previous[id]?.result } }));
-    setBusy(false);
+    setBusy((previous) => ({ ...previous, [id]: false }));
   };
 
   return (
@@ -366,7 +405,7 @@ export function TemplatesPage() {
       <DemoHeader page="Template gallery" sources={SOURCES.templates} />
       <Tabs
         value={selected}
-        onValueChange={setSelected}
+        onValueChange={select}
         orientation={vertical ? "vertical" : "horizontal"}
         className="min-h-0 flex-1 gap-0"
       >
@@ -385,13 +424,14 @@ export function TemplatesPage() {
           <TabsPanel
             key={item.id}
             value={item.id}
-            className="grid min-h-0 flex-1 outline-none md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:grid-cols-[minmax(360px,520px)_minmax(0,1fr)]"
+            className="grid min-h-0 flex-1 outline-none md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:grid-cols-[minmax(360px,min(520px,50%))_minmax(0,1fr)]"
           >
             <FormPane
               template={item}
               values={values[item.id]}
               onChange={setValue}
-              busy={busy}
+              onRemoveRow={removeRow}
+              busy={Boolean(busy[item.id])}
               outcome={outcomes[item.id]}
               onSubmit={submit}
             />
@@ -399,6 +439,7 @@ export function TemplatesPage() {
           </TabsPanel>
         ))}
       </Tabs>
+      <ToastProvider />
     </div>
   );
 }

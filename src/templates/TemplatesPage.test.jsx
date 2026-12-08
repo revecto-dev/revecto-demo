@@ -24,6 +24,7 @@ vi.mock("../PdfPreview.jsx", () => ({
 }));
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/templates/");
   rendered.firstPage.length = 0;
   rendered.pdfPages.length = 0;
   verifiedFetch.mockReset();
@@ -94,10 +95,64 @@ describe("TemplatesPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Create PDF" }));
 
-    await screen.findByText("Rendered in 42 ms");
+    await screen.findByText("Created in 42 ms");
     expect(verifiedFetch.mock.calls[0][0]).toBe("/templates/api/render");
     expect(JSON.parse(verifiedFetch.mock.calls[0][1].body).template).toBe("invoice");
     await waitFor(() => expect(Array.from(new Uint8Array(rendered.pdfPages.at(-1).data))).toEqual([..."%PDF-1.7"].map((c) => c.charCodeAt(0))));
     expect(screen.getByText("Show the API call")).toBeTruthy();
+  });
+
+  it("keeps the selected template in ?template= and opens on it", () => {
+    render(<TemplatesPage />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Receipt/ }));
+    expect(window.location.search).toBe("?template=receipt");
+    cleanup();
+
+    render(<TemplatesPage />);
+    expect(screen.getByRole("tab", { name: /Receipt/ }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("puts a removed row back in its place on Undo", async () => {
+    render(<TemplatesPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove row 1" }));
+    expect(screen.getByLabelText("Description, row 1").value).toBe("Hosting, 12 months");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(screen.getByLabelText("Description, row 2").value).toBe("Hosting, 12 months"));
+    expect(screen.getByLabelText("Description, row 1").value).not.toBe("Hosting, 12 months");
+  });
+
+  it("asks to confirm leaving only once a value differs from the sample", () => {
+    const leave = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    render(<TemplatesPage />);
+    const field = screen.getByLabelText("Description, row 2");
+
+    expect(leave()).toBe(false);
+    fireEvent.change(field, { target: { value: "Hosting, 24 months" } });
+    expect(leave()).toBe(true);
+    fireEvent.change(field, { target: { value: "Hosting, 12 months" } });
+    expect(leave()).toBe(false);
+  });
+
+  it("keeps another template's Create PDF free while one renders", async () => {
+    let answer;
+    verifiedFetch.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    render(<TemplatesPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create PDF" }));
+    await screen.findByText("Creating…");
+    fireEvent.click(screen.getByRole("tab", { name: /Receipt/ }));
+
+    const panel = screen.getByRole("tabpanel");
+    expect(panel.textContent).toContain("Showing the sample PDF");
+    expect(panel.textContent).not.toContain("Creating…");
+    answer({ ok: false, json: async () => ({ error: "Try again." }) });
+    await waitFor(() => expect(screen.queryByText("Creating…")).toBeNull());
   });
 });
