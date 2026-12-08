@@ -1,6 +1,12 @@
 # revecto-demo
 
-Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. The HTML playground at `/playground/` renders your own HTML with the engine you pick. Nothing is stored on the server.
+Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. The template editor at `/editor/` renders a template's HTML filled with your JSON data, with the engine you pick; `/playground/` redirects to it. Nothing is stored on the server.
+
+Each demo's API call is in one file:
+
+- Prompt to PDF: `worker/render-pdf.js` calls `POST /v1/convert` with the HTML the model wrote.
+- Template gallery: `worker/templates.js` calls `POST /v1/render` with a saved template's id and the form's data.
+- Template editor: `worker/playground.js` fills the HTML with the data (`worker/interpolate.js`) and calls `POST /v1/convert`.
 
 ## Run it
 
@@ -21,11 +27,14 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 - `worker/templates.js`: the template gallery's validation and Revecto call.
 - `document-templates/`: the gallery's template sources.
 - `src/templates/`: the gallery page.
-- `worker/playground.js`: the playground's validation and Revecto call.
-- `playground-examples/`: copies of the docs examples' HTML.
-- `src/playground/`: the playground page.
+- `worker/playground.js`: the template editor's validation, Mustache fill and Revecto call.
+- `worker/interpolate.js`: the Mustache fill, with Revecto's semantics and budgets.
+- `playground-examples/`: copies of the docs examples' HTML, the editor's examples.
+- `src/editor/`: the template editor page.
+- `src/landing/`: the demo home.
+- `src/components/ui/`, `src/lib/` and `src/hooks/`: the Revecto design system's components, copied as plain files.
 - `worker/hosted/guard.js`: the bot check, rate limit and daily budget each hosted demo runs.
-- `src/`: the chat page, the landing styles and the PDF preview.
+- `src/`: the chat page, the demo header and the PDF viewer.
 
 The tool-call row is hidden. To see each call's arguments and result while debugging, delete `ToolCallTimeline: () => null` in `src/App.jsx`.
 
@@ -48,7 +57,7 @@ The hosted Worker gives each demo its own daily budget.
 
 - `DAILY_LIMIT_CHAT`: the chat's daily request limit, a positive integer.
 - `DAILY_LIMIT_TEMPLATES`: the template gallery's daily request limit, a positive integer.
-- `DAILY_LIMIT_PLAYGROUND`: the HTML playground's daily request limit, a positive integer.
+- `DAILY_LIMIT_PLAYGROUND`: the template editor's daily request limit, a positive integer.
 - `TEMPLATE_INVOICE_ID`, `TEMPLATE_RECEIPT_ID`, `TEMPLATE_CERTIFICATE_ID` and `TEMPLATE_REPORT_ID`: the ids of the gallery's saved templates.
 
 ## The renderer
@@ -67,10 +76,11 @@ For each file:
 
 When you edit a template in the dashboard, copy it back into `document-templates/`.
 
-The gallery cards show the first page of `public/samples/<id>.pdf`. `npm run samples` renders the four samples with `REVECTO_API_KEY` and the four `TEMPLATE_<NAME>_ID` values from the environment (and `REVECTO_API_URL`, default `https://api.eu.revecto.dev`) and writes them to `public/samples/`; run it again after you change a template.
+The gallery shows `public/samples/<id>.pdf` until you create a PDF, and the editor shows it for a gallery template until the first render. `npm run samples` renders the four samples with `REVECTO_API_KEY` and the four `TEMPLATE_<NAME>_ID` values from the environment (and `REVECTO_API_URL`, default `https://api.eu.revecto.dev`) and writes them to `public/samples/`; run it again after you change a template.
 
-## HTML playground
+## Template editor
 
-The page at `/playground/` sends the editor's HTML to `POST /v1/convert` with the chosen engine and the example's options.
-The editor is CodeMirror; "Render PDF" or Cmd/Ctrl+Enter renders it, and the result shows every page.
-`playground-examples/` holds copies of the docs examples' HTML.
+The page at `/editor/` sends `{ html, data, engine, options? }` to `POST /playground/api/render`. The Worker fills the HTML with the data through Mustache 4.2.0, as Revecto fills a saved template (`{{x}}` escaped, `{{{x}}}` raw, no partials), then sends it to `POST /v1/convert`.
+The HTML is limited to 100 KB, the data to 32 KB of JSON, the filled HTML to 512 KB and the fill to 250,000 steps.
+`/editor/?template=<id>` opens a gallery template (`invoice`, `receipt`, `certificate` or `report`) with its HTML and the data the gallery sends for its sample; the gallery's "Open in editor" links there.
+"Render PDF" or Cmd/Ctrl+Enter renders; with Auto-render on, a render runs 1.5 s after the last edit.
