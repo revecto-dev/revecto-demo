@@ -1,0 +1,7 @@
+/* The faint grid of the demo frame: 1px lines every 48px, drawn on the element that carries it. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 3%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}

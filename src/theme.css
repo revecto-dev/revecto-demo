@@ -1,0 +1,395 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--border, currentColor);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-iris: var(--iris);
+  --color-iris-strong: var(--iris-strong);
+  --color-iris-tint: var(--iris-tint);
+  --color-surface-2: var(--surface-2);
+  --color-border-strong: var(--border-strong);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-warning-tint: var(--warning-tint);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-text: var(--danger-text);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-border: var(--danger-border);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-template-teal: #0e6e6e;
+  --color-template-teal-tint: #ddf3f2;
+  --color-template-pink: #a62e74;
+  --color-template-pink-tint: #fbe3f0;
+  --color-template-pink-chart: #d6558f;
+  --color-template-amber: #8a5e0a;
+  --color-template-amber-tint: #faf0da;
+  --color-template-amber-chart: #dd9c1e;
+  --color-dark-success: #7ee0b8;
+  --color-dark-danger: #f2909b;
+  --color-dark-info: #8fd4f5;
+  --color-dark-muted: #9c9aa4;
+  --color-dark-success-surface: #0f5132;
+  --color-dark-warning-surface: #6b4a0a;
+  --color-dark-info-surface: #0c4a6e;
+  --color-dark-danger-surface: #8a1b28;
+  --color-bg-code: #17161b;
+  --color-code-key: #7ee0b8;
+  --color-code-string: #8fd4f5;
+  --color-code-punctuation: #9c9aa4;
+  --color-code-plain: #ebeae7;
+  --color-code-selection: #26233f;
+  --color-code-gutter: #82818e;
+  --font-sans: 'Inter Variable', 'Inter', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --font-heading: var(--font-sans);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--letter-spacing: -0.7px;
+  --text-4xl: 2.625rem;
+  --text-4xl--line-height: 3rem;
+  --text-4xl--letter-spacing: -1px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-card: 8px;
+  --shadow-overlay: 0 8px 24px rgba(23, 22, 27, 0.1);
+  --duration-instant: calc(80ms * var(--motion-scale));
+  --duration-fast: calc(120ms * var(--motion-scale));
+  --duration-base: calc(180ms * var(--motion-scale));
+  --duration-slow: calc(260ms * var(--motion-scale));
+  --duration-slower: calc(360ms * var(--motion-scale));
+  --transition-duration-instant: var(--duration-instant);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-slower: var(--duration-slower);
+  --duration-150: calc(150ms * var(--motion-scale));
+  --duration-200: calc(200ms * var(--motion-scale));
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-reveal: reveal var(--duration-base) var(--ease-enter) backwards;
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  @keyframes skeleton {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes toast-success-odd {
+    0% {
+      scale: 1;
+    }
+    30% {
+      scale: 1.025;
+    }
+    60% {
+      scale: 0.99;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes toast-error-odd {
+    0% {
+      translate: 0 0;
+    }
+    25% {
+      translate: -3px 0;
+    }
+    50% {
+      translate: 3px 0;
+    }
+    75% {
+      translate: -3px 0;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+  @keyframes toast-success-even {
+    0% {
+      scale: 1;
+    }
+    30% {
+      scale: 1.025;
+    }
+    60% {
+      scale: 0.99;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes toast-error-even {
+    0% {
+      translate: 0 0;
+    }
+    25% {
+      translate: -3px 0;
+    }
+    50% {
+      translate: 3px 0;
+    }
+    75% {
+      translate: -3px 0;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --background: #f7f6fd;
+  --foreground: #17161b;
+  --card: #ffffff;
+  --card-foreground: #17161b;
+  --popover: #ffffff;
+  --popover-foreground: #17161b;
+  --primary: #5b4fe9;
+  --primary-foreground: #ffffff;
+  --secondary: #f0eefa;
+  --secondary-foreground: #17161b;
+  --muted: #f0eefa;
+  --muted-foreground: #636175;
+  --accent: #f0eefa;
+  --accent-foreground: #17161b;
+  --destructive: #d0313f;
+  --destructive-foreground: #a32333;
+  --border: #e4e2f1;
+  --input: #d7d5e8;
+  --ring: #5b4fe9;
+  --ink: #17161b;
+  --ink-hover: #39383f;
+  --iris: #5b4fe9;
+  --iris-strong: #4e42d9;
+  --iris-tint: #efedfc;
+  --surface-2: #f0eefa;
+  --border-strong: #d7d5e8;
+  --text-secondary: #66647a;
+  --text-tertiary: #66647a;
+  --chart-1: #5b4fe9;
+  --chart-2: #0e6e6e;
+  --chart-3: #dd9c1e;
+  --chart-4: #d6558f;
+  --chart-5: #4e42d9;
+  --success: #1e9e5a;
+  --success-text: #166b3f;
+  --success-tint: #e3f2e9;
+  --warning: #dd9c1e;
+  --warning-text: #7a5a10;
+  --warning-tint: #faf0da;
+  --info: #5b4fe9;
+  --info-foreground: #4e42d9;
+  --success-foreground: #166b3f;
+  --warning-foreground: #7a5a10;
+  --danger: #d0313f;
+  --danger-strong: #b42234;
+  --danger-text: #a32333;
+  --danger-tint: #f9e5e8;
+  --danger-border: #e8c7cc;
+  --sidebar: #f3f1fb;
+  --sidebar-foreground: #17161b;
+  --sidebar-primary: #5b4fe9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7e4f4;
+  --sidebar-accent-foreground: #17161b;
+  --sidebar-border: #e4e2f1;
+  --sidebar-ring: #5b4fe9;
+  --motion-scale: 1;
+  --stagger-step: 60ms;
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--foreground) 38%, transparent);
+}
+
+.dark {
+  --background: #121120;
+  --foreground: #f4f4f2;
+  --card: #1a1826;
+  --card-foreground: #f4f4f2;
+  --popover: #1a1826;
+  --popover-foreground: #f4f4f2;
+  --primary: #8e85f7;
+  --primary-foreground: #17161b;
+  --secondary: #242131;
+  --secondary-foreground: #f4f4f2;
+  --muted: #242131;
+  --muted-foreground: #b4b3bb;
+  --accent: #242131;
+  --accent-foreground: #f4f4f2;
+  --destructive: #d0313f;
+  --destructive-foreground: #f2909b;
+  --border: #2e2b3c;
+  --input: #3b3849;
+  --ring: #8e85f7;
+  --ink: #f4f4f2;
+  --ink-hover: #dcdcda;
+  --iris: #8e85f7;
+  --iris-strong: #a9a1f5;
+  --iris-tint: #26233f;
+  --surface-2: #242131;
+  --chart-1: #8e85f7;
+  --chart-2: #3fb5b5;
+  --chart-3: #e8c37a;
+  --chart-4: #e58bb4;
+  --chart-5: #a9a1f5;
+  --border-strong: #3b3849;
+  --text-secondary: #b4b3bb;
+  --text-tertiary: #a5a4ac;
+  --success: #7ee0b8;
+  --success-text: #7ee0b8;
+  --success-tint: #12271c;
+  --warning: #e8c37a;
+  --warning-text: #e8c37a;
+  --warning-tint: #2b2312;
+  --info: #8e85f7;
+  --info-foreground: #a9a1f5;
+  --success-foreground: #7ee0b8;
+  --warning-foreground: #e8c37a;
+  --danger: #f2909b;
+  --danger-strong: #f2909b;
+  --danger-text: #f2909b;
+  --danger-tint: #331a1e;
+  --danger-border: #4d262c;
+  --sidebar: #1a1826;
+  --sidebar-foreground: #f4f4f2;
+  --sidebar-primary: #8e85f7;
+  --sidebar-primary-foreground: #17161b;
+  --sidebar-accent: #242131;
+  --sidebar-accent-foreground: #f4f4f2;
+  --sidebar-border: #2e2b3c;
+  --sidebar-ring: #8e85f7;
+}
+
+/* Unlayered and (0,1,1), so these beat pdf_viewer.css's `:root { color-scheme: light dark }`. */
+html:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849, 0.937 34.6%, 0.968, 0.991, 1.006, 1.014, 1.017 46.9%, 1.017, 1.013 53.8%, 1.002 61.2%, 0.997, 0.994, 0.9968, 0.999, 1.0011, 1.0016, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-scale: 0.01;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  color: var(--foreground);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .scrollbar-thin:hover::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+  }
+}
