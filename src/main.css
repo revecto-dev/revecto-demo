@@ -7,6 +7,12 @@ body {
   font-family: var(--openui-font-body);
 }
 
+/* OpenUI sizes its container to the viewport; under the demo header it fills the space left. */
+.demo-chat .openui-agent-container {
+  height: 100%;
+  width: 100%;
+}
+
 .pdf-preview {
   margin: 0;
   max-width: 420px;

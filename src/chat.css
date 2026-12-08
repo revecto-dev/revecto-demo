@@ -1,0 +1,39 @@
+/* The chat page keeps OpenUI's own element styles, so it takes Tailwind's theme and utilities without the preflight reset. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./theme.css";
+@import "./frame.css";
+
+/* The part of Tailwind's preflight the demo header relies on, scoped to it so OpenUI keeps its own element defaults. */
+@layer base {
+  .demo-header,
+  .demo-header *,
+  .demo-header ::before,
+  .demo-header ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-style: solid;
+  }
+
+  .demo-header {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  .demo-header a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .demo-header h1 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .demo-header svg {
+    display: block;
+  }
+}
