@@ -1,6 +1,4 @@
-import "@openuidev/react-ui/styles/index.css";
-import "../main.css";
-import "./templates.css";
+import "../index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { TemplatesPage } from "./TemplatesPage.jsx";
