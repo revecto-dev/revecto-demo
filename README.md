@@ -28,7 +28,7 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 - `document-templates/`: the gallery's template sources.
 - `src/templates/`: the gallery page.
 - `worker/playground.js`: the template editor's validation, Mustache fill and Revecto call.
-- `worker/interpolate.js`: the Mustache fill, with Revecto's semantics and budgets.
+- `worker/interpolate.js`: the Mustache fill, with Revecto's semantics and step budget; the 512 KB output limit is the demo's own.
 - `playground-examples/`: copies of the docs examples' HTML, the editor's examples.
 - `src/editor/`: the template editor page.
 - `src/landing/`: the demo home.
@@ -82,5 +82,5 @@ The gallery shows `public/samples/<id>.pdf` until you create a PDF, and the edit
 
 The page at `/editor/` sends `{ html, data, engine, options? }` to `POST /playground/api/render`. The Worker fills the HTML with the data through Mustache 4.2.0, as Revecto fills a saved template (`{{x}}` escaped, `{{{x}}}` raw, no partials), then sends it to `POST /v1/convert`.
 The HTML is limited to 100 KB, the data to 32 KB of JSON, the filled HTML to 512 KB and the fill to 250,000 steps.
-`/editor/?template=<id>` opens a gallery template (`invoice`, `receipt`, `certificate` or `report`) with its HTML and the data the gallery sends for its sample; the gallery's "Open in editor" links there.
+`/editor/?template=<id>` opens a gallery template (`invoice`, `receipt`, `certificate` or `report`) with its HTML and the data the gallery sends for its sample; the gallery's "Open in editor" links there. Picking a starter writes it to `?starter=<starter id>`, which opens it again on reload.
 "Render PDF" or Cmd/Ctrl+Enter renders; with Auto-render on, a render runs 1.5 s after the last edit.

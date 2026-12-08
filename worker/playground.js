@@ -4,7 +4,7 @@ import { toBase64 } from "./render-pdf.js";
 
 const MAX_HTML_BYTES = 102400;
 const MAX_DATA_BYTES = 32768;
-/** The fill's budgets: 512 KB of output (UTF-16 code units) and 250,000 token visits, as Revecto's. */
+/** The fill's budgets: 250,000 token visits, as Revecto's, and the demo's own 512 KB of output (UTF-16 code units). */
 const FILL_LIMITS = { maxOutputLength: 524288, maxSteps: 250000 };
 const FILL_ERRORS = {
   too_large: "The filled template is limited to 512 KB.",
