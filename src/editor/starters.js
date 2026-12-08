@@ -41,8 +41,20 @@ export const STARTERS = [
   })),
 ];
 
-/** The starter `?template=<id>` names, or the first one, the invoice. */
+/**
+ * The starter `?starter=<starter id>` names, else the gallery template `?template=<id>` names, else
+ * the first one, the invoice.
+ */
 export function starterFor(search) {
-  const id = new URLSearchParams(search).get("template");
-  return STARTERS.find((starter) => starter.id === `template:${id}`) ?? STARTERS[0];
+  const params = new URLSearchParams(search);
+  const ids = [params.get("starter"), `template:${params.get("template")}`];
+  return ids.map((id) => STARTERS.find((starter) => starter.id === id)).find(Boolean) ?? STARTERS[0];
+}
+
+/** `href` naming the starter `id` in `?starter=`, without a `?template=`. */
+export function starterSearch(href, id) {
+  const url = new URL(href);
+  url.searchParams.delete("template");
+  url.searchParams.set("starter", id);
+  return url.href;
 }

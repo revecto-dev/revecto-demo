@@ -15,11 +15,12 @@ import { Switch } from "@/components/ui/switch";
 import { TemplatePreview } from "@/components/ui/template-preview";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { DemoHeader } from "../demo-header.jsx";
+import { useLeaveGuard } from "../leave-guard.js";
 import { SOURCES } from "../links.js";
 import { PdfPages } from "../PdfPages.jsx";
 import { pdfBytes, saveBlob } from "../pdf-file.js";
 import { verifiedFetch } from "../verified-fetch.js";
-import { STARTERS, starterFor } from "./starters.js";
+import { STARTERS, starterFor, starterSearch } from "./starters.js";
 import {
   choosePageSize,
   chooseStarter,
@@ -47,6 +48,10 @@ const STARTER_GROUPS = [...new Set(STARTERS.map(({ group }) => group))].map((gro
   items: STARTERS.filter((starter) => starter.group === group).map(({ id, label }) => ({ value: id, label })),
 }));
 const CUSTOM = { value: null, label: "Custom" };
+// The code editor's focus ring drawn over its content, which would cover an inset shadow; it also shows while the
+// scrolling tab panel around it has keyboard focus.
+const EDITOR_FRAME =
+  "relative isolate rounded-none border-0 focus-within:ring-0 after:pointer-events-none after:absolute after:inset-0 after:z-10 after:hidden after:ring-[3px] after:ring-ring/50 after:ring-inset focus-within:after:block in-focus-visible:after:block";
 
 const starterById = (id) => STARTERS.find((starter) => starter.id === id);
 const engineLabel = (engine) => ENGINES.find(({ value }) => value === engine)?.label ?? engine;
@@ -114,6 +119,8 @@ export function EditorPage() {
   const renderTimer = useRef(undefined);
   const pausedUntil = useRef(0);
 
+  useLeaveGuard(state.starter === null);
+
   const starter = starterById(state.starter);
   const parsed = parseData(state.data);
   const fileName = `${state.name ?? "template"}.pdf`;
@@ -178,16 +185,34 @@ export function EditorPage() {
 
   useEffect(() => () => clearTimeout(renderTimer.current), []);
 
+  // Leaving edits for a starter keeps them for an Undo in the toast, with the PDF they showed.
   const selectStarter = (id) => {
+    const previous = state.starter === null && { state: latest.current, pdf, refused, href: window.location.href };
     const next = chooseStarter(starterById(id));
     setState(next);
     latest.current = next;
     clearTimeout(renderTimer.current);
     showSample(starterById(id));
-    const url = new URL(window.location.href);
-    if (id.startsWith("template:")) url.searchParams.set("template", starterById(id).name);
-    else url.searchParams.delete("template");
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(null, "", starterSearch(window.location.href, id));
+    if (!previous) return;
+    const toastId = toastManager.add({
+      title: "Your edits were replaced",
+      description: `Loaded the ${starterById(id).label} starter.`,
+      actionProps: {
+        children: "Undo",
+        onClick: () => {
+          ++seq.current;
+          clearTimeout(renderTimer.current);
+          setState(previous.state);
+          latest.current = previous.state;
+          setRendering(false);
+          setPdf(previous.pdf);
+          setRefused(previous.refused);
+          window.history.replaceState(null, "", previous.href);
+          toastManager.close(toastId);
+        },
+      },
+    });
   };
 
   const onAutoRenderChange = (on) => {
@@ -204,23 +229,19 @@ export function EditorPage() {
   };
 
   const bytes = pdf?.bytes ?? null;
-  const shownError = refused ?? (bytes && viewerError?.bytes === bytes ? viewerError.message : null);
+  const unviewable = Boolean(bytes) && viewerError === bytes;
 
-  const preview = shownError ? (
+  const preview = refused ? (
     <div className="absolute inset-0 overflow-auto p-6">
       <Alert variant="error">
         <AlertTitle>Render failed</AlertTitle>
-        <AlertDescription>{shownError}</AlertDescription>
+        <AlertDescription>{refused}</AlertDescription>
       </Alert>
     </div>
+  ) : unviewable ? (
+    <PreviewState title="Preview unavailable" description="This PDF can't be shown here. Download it to open it." />
   ) : bytes ? (
-    <PdfPages
-      data={bytes}
-      zoom={zoom}
-      onPageCount={setPageCount}
-      onPageChange={setPage}
-      onError={(message) => setViewerError({ bytes, message })}
-    />
+    <PdfPages data={bytes} zoom={zoom} onPageCount={setPageCount} onPageChange={setPage} onError={() => setViewerError(bytes)} />
   ) : rendering ? (
     <PreviewState title="Rendering…" />
   ) : (
@@ -300,7 +321,7 @@ export function EditorPage() {
                 language="html"
                 aria-label="Template HTML"
                 minHeight="100%"
-                className="h-full rounded-none border-0"
+                className={`h-full ${EDITOR_FRAME}`}
               />
             ),
             [TAB_DATA]: (
@@ -317,7 +338,7 @@ export function EditorPage() {
                   language="json"
                   aria-label="Sample data JSON"
                   minHeight="100%"
-                  className="min-h-0 flex-1 rounded-none border-0"
+                  className={`min-h-0 flex-1 ${EDITOR_FRAME}`}
                 />
               </div>
             ),
@@ -340,9 +361,9 @@ export function EditorPage() {
                   ))}
                 </SelectPopup>
               </Select>
-              <label className="flex items-center gap-2 text-sm text-foreground">
+              <label className="flex min-h-6 items-center gap-2 text-sm whitespace-nowrap text-foreground">
                 <Switch checked={autoRender} onCheckedChange={onAutoRenderChange} />
-                <span className="sr-only lg:not-sr-only">Auto-render</span>
+                Auto-render
               </label>
             </>
           }

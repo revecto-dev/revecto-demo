@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import invoiceHtml from "../../document-templates/invoice.html?raw";
-import { STARTERS, starterFor } from "./starters.js";
+import { STARTERS, starterFor, starterSearch } from "./starters.js";
 
 const byId = (id) => STARTERS.find((starter) => starter.id === id);
 
@@ -58,5 +58,26 @@ describe("starterFor", () => {
 
   it.each([[""], ["?template=chart"], ["?template=example:receipt"]])("falls back to the invoice for %j", (search) => {
     expect(starterFor(search).id).toBe("template:invoice");
+  });
+});
+
+describe("starterFor with ?starter=", () => {
+  it.each([
+    ["?starter=example:chart", "example:chart"],
+    ["?starter=example%3Areceipt", "example:receipt"],
+    ["?starter=template:report&template=invoice", "template:report"],
+    ["?starter=nope&template=receipt", "template:receipt"],
+  ])("loads %s", (search, id) => {
+    expect(starterFor(search).id).toBe(id);
+  });
+});
+
+describe("starterSearch", () => {
+  it("names the starter and drops the gallery alias", () => {
+    const href = starterSearch("https://demo.test/editor/?template=invoice#x", "example:chart");
+
+    expect(starterFor(new URL(href).search).id).toBe("example:chart");
+    expect(new URL(href).searchParams.has("template")).toBe(false);
+    expect(new URL(href).hash).toBe("#x");
   });
 });

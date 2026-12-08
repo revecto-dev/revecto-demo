@@ -33,6 +33,7 @@ beforeEach(() => {
   rendered.pdfPages.length = 0;
   verifiedFetch.mockReset();
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => SAMPLE })));
+  vi.stubGlobal("matchMedia", (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -132,5 +133,56 @@ describe("EditorPage", () => {
     await act(() => vi.advanceTimersByTimeAsync(1));
     expect(verifiedFetch).toHaveBeenCalledTimes(2);
     expect(sentBody(1).html).toBe("<p>abc</p>");
+  });
+
+  it("shows a PDF the viewer cannot open as unavailable, not as a failed render", async () => {
+    open("?template=invoice");
+    await screen.findByTestId("pdf-pages");
+
+    act(() => rendered.pdfPages.at(-1).onError("Invalid PDF structure."));
+
+    expect(await screen.findByText("Preview unavailable")).toBeTruthy();
+    expect(screen.queryByText("Render failed")).toBeNull();
+    expect(screen.queryByText("Invalid PDF structure.")).toBeNull();
+  });
+
+  it("keeps every starter in ?starter= and opens on it", async () => {
+    open("?starter=example:chart");
+
+    expect(screen.getByRole("textbox", { name: "Template HTML" }).value).toBe(STARTERS.find((s) => s.id === "example:chart").html);
+    expect(screen.getByRole("switch")).toBeTruthy();
+    await waitFor(() => expect(fetch).not.toHaveBeenCalled());
+  });
+
+  it("asks to confirm leaving once the template is edited", () => {
+    const leave = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    open("?template=invoice");
+
+    expect(leave()).toBe(false);
+    fireEvent.change(screen.getByRole("textbox", { name: "Template HTML" }), { target: { value: "<p>mine</p>" } });
+    expect(leave()).toBe(true);
+  });
+
+  it("offers to undo a starter that replaced edits", async () => {
+    open("?template=invoice");
+    const html = () => screen.getByRole("textbox", { name: "Template HTML" });
+    fireEvent.change(html(), { target: { value: "<p>mine</p>" } });
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Starter" }));
+    const option = await screen.findByRole("option", { name: "Receipt" });
+    fireEvent.pointerDown(option, { pointerType: "mouse" });
+    fireEvent.pointerUp(option, { pointerType: "mouse" });
+    fireEvent.mouseUp(option);
+    fireEvent.click(option);
+    await waitFor(() => expect(html().value).toBe(STARTERS.find((s) => s.id === "template:receipt").html));
+    expect(window.location.search).toBe("?starter=template%3Areceipt");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(html().value).toBe("<p>mine</p>"));
+    expect(window.location.search).toBe("?template=invoice");
   });
 });
