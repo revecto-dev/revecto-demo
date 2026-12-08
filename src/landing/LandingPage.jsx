@@ -117,9 +117,6 @@ export function LandingPage() {
           <h1 className="text-[1.625rem] font-medium tracking-[-0.03em] text-foreground sm:leading-[1.15]">
             Try the API. Get the <em className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-iris italic">PDF</em>.
           </h1>
-          <p className="mt-3 max-w-[34ch] text-base text-text-secondary">
-            Three demos that call the real Revecto API. No account needed, and each one links to its source.
-          </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button size="lg" render={<a href={API_KEY_URL} />}>
               Get an API key
