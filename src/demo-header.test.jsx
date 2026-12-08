@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { DemoHeader } from "./demo-header.jsx";
 import { SOURCES } from "./links.js";
 
-afterEach(cleanup);
+let wide = true;
+
+beforeEach(() => {
+  wide = true;
+  vi.stubGlobal("matchMedia", (query) => ({ matches: wide, media: query, addEventListener() {}, removeEventListener() {} }));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const href = (name) => screen.getByRole("link", { name }).getAttribute("href");
 
@@ -43,5 +53,15 @@ describe("DemoHeader", () => {
     expect(href("Docs")).toBe("https://docs.revecto.dev");
     expect(href("Source")).toBe("https://github.com/revecto-dev/revecto-demo");
     expect(screen.queryByRole("link", { name: "All demos" })).toBeNull();
+  });
+
+  it.each([
+    [true, ["Revecto demos", "page source on GitHub", "Worker source on GitHub", "All demos", "Get an API key"]],
+    [false, ["Revecto demos", "All demos", "Get an API key", "page source on GitHub", "Worker source on GitHub"]],
+  ])("orders the links as they read at lg=%s", (isWide, names) => {
+    wide = isWide;
+    render(<DemoHeader page="Template editor" sources={SOURCES.editor} />);
+
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label") ?? link.textContent)).toEqual(names);
   });
 });
