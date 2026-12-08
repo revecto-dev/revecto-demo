@@ -85,7 +85,7 @@ describe("validation", () => {
     [{}],
     [{ paper_size: "A3" }],
     [{ paper_size: "A4", landscape: true }],
-    [{ paper_size: "A5" }],
+    [{ paper_size: "Tabloid" }],
     [{ landscape: "true" }],
     [{ paper_size: "Letter", margin_top: "0.6in" }],
   ])("refuses the options %j", async (options) => {
@@ -99,11 +99,93 @@ describe("validation", () => {
     [RECEIPT_OPTIONS],
     [{ tagged: false, paper_size: "A5" }],
     [{ paper_size: "A4" }],
+    [{ paper_size: "A5" }],
+    [{ paper_size: "Letter" }],
+    [{ paper_size: "Legal" }],
     [{ landscape: true }],
     [{ paper_size: "Letter", margin_top: "0.6in", margin_bottom: "0.6in" }],
   ])("accepts the options %j with either engine", async (options) => {
     expect((await render({ options })).status).toBe(200);
     expect((await render({ options, engine: "chromium" })).status).toBe(200);
+  });
+});
+
+describe("filling the template with data", () => {
+  it("escapes {{x}}, keeps {{{x}}} raw and sends the filled HTML", async () => {
+    const fakes = setup();
+
+    await render({ html: "<p>{{name}}</p>{{{note}}}", data: { name: "<Jane & Co>", note: "<b>Paid</b>" } }, fakes);
+
+    expect(sentBody(fakes).html).toBe("<p>&lt;Jane &amp; Co&gt;</p><b>Paid</b>");
+  });
+
+  it("repeats sections over lists", async () => {
+    const fakes = setup();
+
+    await render({ html: "{{#items}}<li>{{.}}</li>{{/items}}", data: { items: ["a", "b"] } }, fakes);
+
+    expect(sentBody(fakes).html).toBe("<li>a</li><li>b</li>");
+  });
+
+  it("renders no partials", async () => {
+    const fakes = setup();
+
+    await render({ html: "<p>{{> header}}x</p>", data: { header: "y" } }, fakes);
+
+    expect(sentBody(fakes).html).toBe("<p>x</p>");
+  });
+
+  it("fills with {} when data is left out", async () => {
+    const fakes = setup();
+
+    await render({ html: "<p>{{missing}}ok</p>" }, fakes);
+
+    expect(sentBody(fakes).html).toBe("<p>ok</p>");
+  });
+
+  it.each([[null], [[]], ["x"], [7]])("refuses the data %j", async (data) => {
+    const fakes = setup();
+
+    await expectJson(await render({ data }, fakes), 400, { error: "data must be a JSON object." });
+    expect(fakes.fetch).not.toHaveBeenCalled();
+  });
+
+  it("caps the data at 32,768 UTF-8 bytes of JSON", async () => {
+    const fill = (length) => ({ v: "x".repeat(length) });
+    const overhead = JSON.stringify(fill(0)).length;
+
+    await expectJson(await render({ data: fill(32769 - overhead) }), 400, { error: "Data is limited to 32 KB." });
+    expect((await render({ data: fill(32768 - overhead) })).status).toBe(200);
+  });
+
+  it("refuses a template whose output passes 524,288 characters", async () => {
+    const fakes = setup();
+    const data = { v: "x".repeat(16384) };
+    const html = "{{v}}".repeat(32);
+
+    await expectJson(await render({ html: `${html}!`, data }, fakes), 400, { error: "The filled template is limited to 512 KB." });
+    expect(fakes.fetch).not.toHaveBeenCalled();
+    expect((await render({ html, data })).status).toBe(200);
+  });
+
+  it("refuses a template that takes more than 250,000 steps", async () => {
+    const fakes = setup();
+    const data = { rows: Array.from({ length: 600 }, () => ({})) };
+
+    await expectJson(await render({ html: "{{#rows}}{{#rows}}{{/rows}}{{/rows}}", data }, fakes), 400, {
+      error: "Filling the template takes more than 250,000 steps. Use fewer or smaller sections.",
+    });
+    expect(fakes.fetch).not.toHaveBeenCalled();
+  });
+
+  it("refuses an invalid template with Mustache's reason", async () => {
+    const fakes = setup();
+
+    await expectJson(await render({ html: "<p>{{#open}}</p>" }, fakes), 400, {
+      error: 'The template is invalid: Unclosed section "open" at 16.',
+    });
+    expect(fakes.fetch).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
   });
 });
 

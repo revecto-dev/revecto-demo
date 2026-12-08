@@ -1,14 +1,25 @@
 import { FORME_REFUSED_LINE, RENDER_FAILED_LINE, RENDER_TOO_LARGE_LINE } from "./config.js";
+import { interpolate } from "./interpolate.js";
 import { toBase64 } from "./render-pdf.js";
 
 const MAX_HTML_BYTES = 102400;
+const MAX_DATA_BYTES = 32768;
+/** The fill's budgets: 250,000 token visits, as Revecto's, and the demo's own 512 KB of output (UTF-16 code units). */
+const FILL_LIMITS = { maxOutputLength: 524288, maxSteps: 250000 };
+const FILL_ERRORS = {
+  too_large: "The filled template is limited to 512 KB.",
+  too_complex: "Filling the template takes more than 250,000 steps. Use fewer or smaller sections.",
+};
 const ENGINES = new Set(["forme", "chromium"]);
 const TOO_LARGE_CODES = new Set(["render_deadline_exceeded", "engine_limit_exceeded"]);
 
-/** The render options a request may carry: those of the playground's examples. */
+/** The render options a request may carry: those of the editor's starters and its paper sizes. */
 const OPTIONS = [
   { paper_size: "A5", tagged: false },
   { paper_size: "A4" },
+  { paper_size: "A5" },
+  { paper_size: "Letter" },
+  { paper_size: "Legal" },
   { landscape: true },
   { paper_size: "Letter", margin_top: "0.6in", margin_bottom: "0.6in" },
 ];
@@ -34,10 +45,14 @@ async function readBody(request) {
   }
 }
 
-/** The first validation error of the body, or null. */
+const byteLength = (text) => new TextEncoder().encode(text).length;
+
+/** The first validation error of the body, or null. `data` may be left out, which fills with `{}`. */
 function validationError(body) {
   if (typeof body.html !== "string" || body.html.length === 0) return "html is invalid.";
-  if (new TextEncoder().encode(body.html).length > MAX_HTML_BYTES) return "HTML is limited to 100 KB.";
+  if (byteLength(body.html) > MAX_HTML_BYTES) return "HTML is limited to 100 KB.";
+  if (Object.hasOwn(body, "data") && !isPlainObject(body.data)) return "data must be a JSON object.";
+  if (Object.hasOwn(body, "data") && byteLength(JSON.stringify(body.data)) > MAX_DATA_BYTES) return "Data is limited to 32 KB.";
   if (!ENGINES.has(body.engine)) return "engine is invalid.";
   if (Object.hasOwn(body, "options") && !isKnownOptions(body.options)) return "options is invalid.";
   return null;
@@ -62,9 +77,10 @@ function skippedResources(header) {
 }
 
 /**
- * Serves `POST /playground/api/render`: validates `{ html, engine, options? }`, converts the HTML
- * through Revecto's `/v1/convert` and answers with the PDF as base64, the render time and the
- * skipped remote resources. `env` holds `REVECTO_API_URL` and `REVECTO_API_KEY` as plain strings.
+ * Serves `POST /playground/api/render`, the template editor: validates `{ html, data?, engine, options? }`,
+ * fills the HTML with the data, converts it through Revecto's `/v1/convert` and answers with the PDF
+ * as base64, the render time and the skipped remote resources. `env` holds `REVECTO_API_URL` and
+ * `REVECTO_API_KEY` as plain strings.
  */
 export async function handlePlayground(request, env, deps = {}) {
   const doFetch = deps.fetch ?? fetch;
@@ -75,7 +91,11 @@ export async function handlePlayground(request, env, deps = {}) {
   const error = validationError(body);
   if (error) return invalid(error);
 
-  const { html, engine, options } = body;
+  const { engine, options } = body;
+  const filled = interpolate(body.html, body.data ?? {}, FILL_LIMITS);
+  if (!filled.ok) return invalid(FILL_ERRORS[filled.kind] ?? `The template is invalid: ${filled.error}.`);
+  const { html } = filled;
+
   const answer = (status, payload, renderMs) => {
     console.log("demo_render", { demo: "playground", engine, status, render_ms: renderMs });
     return json(payload, status);

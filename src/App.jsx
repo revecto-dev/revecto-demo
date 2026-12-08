@@ -16,6 +16,8 @@ import { download, pdfBlob, viewerSrc } from "./pdf-file.js";
 import { PdfPreview } from "./PdfPreview.jsx";
 import { UserMessage } from "./UserMessage.jsx";
 import { verifiedFetch } from "./verified-fetch.js";
+import { DemoHeader } from "./demo-header.jsx";
+import { SOURCES } from "./links.js";
 import logoUrl from "./revecto-logo.svg";
 
 const llm = fetchLLM({
@@ -123,27 +125,73 @@ const renderPdfArtifact = defineArtifactRenderer({
 
 const components = { UserMessage, ToolCallTimeline: () => null };
 
+const mix = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+
+/**
+ * OpenUI's dark theme on the Revecto tokens. The values are CSS custom properties of the page's
+ * `.dark` root, so OpenUI's injected `--openui-*` properties resolve to the design system's colors
+ * and fonts; the keys left out keep OpenUI's dark defaults.
+ */
+const theme = {
+  mode: "dark",
+  darkTheme: {
+    background: "var(--background)",
+    foreground: "var(--card)",
+    popoverBackground: "var(--popover)",
+    textNeutralPrimary: "var(--foreground)",
+    textNeutralSecondary: "var(--text-secondary)",
+    textNeutralLink: "var(--iris)",
+    textBrand: "var(--iris)",
+    textAccentPrimary: "var(--primary-foreground)",
+    textDangerPrimary: "var(--danger-text)",
+    textSuccessPrimary: "var(--success-text)",
+    dangerBackground: "var(--danger-tint)",
+    successBackground: "var(--success-tint)",
+    interactiveAccentDefault: "var(--primary)",
+    interactiveAccentHover: mix("var(--primary)", 90),
+    interactiveAccentPressed: "var(--primary)",
+    interactiveAccentDisabled: mix("var(--primary)", 40),
+    borderDefault: "var(--border)",
+    borderInteractive: "var(--input)",
+    borderInteractiveEmphasis: "var(--ring)",
+    borderAccent: "var(--primary)",
+    borderAccentEmphasis: "var(--ring)",
+    invertedBackground: "var(--primary)",
+    fontBody: "var(--font-sans)",
+    fontHeading: "var(--font-sans)",
+    fontLabel: "var(--font-sans)",
+    fontCode: "var(--font-mono)",
+    fontNumbers: "var(--font-mono)",
+  },
+};
+
 export default function App() {
   return (
-    <AgentInterface
-      llm={llm}
-      componentLibrary={openuiChatLibrary}
-      components={components}
-      artifactRenderers={[renderPdfArtifact]}
-      artifactAutoOpen={false}
-      agentName="Revecto demo"
-      logoUrl={logoUrl}
-      starters={starters}
-    >
-      <AgentInterface.ThreadHeader showChatTitle={false} />
-      <AgentInterface.SidebarHeader
-        agentName={
-          <span className="openui-agent-sidebar-header__agent-name demo-brand">
-            <img src={logoUrl} alt="" />
-            Revecto demo
-          </span>
-        }
-      />
-    </AgentInterface>
+    <div className="flex h-dvh flex-col">
+      <DemoHeader page="Prompt to PDF" sources={SOURCES.chat} />
+      <div className="demo-chat relative min-h-0 flex-1">
+        <AgentInterface
+          llm={llm}
+          componentLibrary={openuiChatLibrary}
+          components={components}
+          artifactRenderers={[renderPdfArtifact]}
+          artifactAutoOpen={false}
+          agentName="Revecto demo"
+          logoUrl={logoUrl}
+          starters={starters}
+          theme={theme}
+        >
+          <AgentInterface.ThreadHeader showChatTitle={false} />
+          <AgentInterface.SidebarHeader
+            agentName={
+              <span className="openui-agent-sidebar-header__agent-name demo-brand">
+                <img src={logoUrl} alt="" />
+                Revecto demo
+              </span>
+            }
+          />
+        </AgentInterface>
+      </div>
+    </div>
   );
 }

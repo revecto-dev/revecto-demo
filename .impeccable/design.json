@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T19:20:53+00:00",
+  "title": "Design System: Revecto demos",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Indigo Ground",
+        "canonical": "#121120",
+        "tonalRamp": [
+          "#17161b",
+          "#121120",
+          "#1a1826",
+          "#242131",
+          "#2e2b3c",
+          "#3b3849",
+          "#a5a4ac",
+          "#b4b3bb",
+          "#dcdcda",
+          "#f4f4f2"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Indigo",
+        "canonical": "#1a1826"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Indigo",
+        "canonical": "#242131"
+      },
+      "iris-tint": {
+        "role": "primary",
+        "displayName": "Iris Tint",
+        "canonical": "#26233f"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2e2b3c"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#3b3849"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "#f4f4f2"
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#dcdcda"
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Muted Lilac Gray",
+        "canonical": "#b4b3bb"
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Quiet Gray",
+        "canonical": "#a5a4ac"
+      },
+      "iris": {
+        "role": "primary",
+        "displayName": "Iris",
+        "canonical": "#8e85f7",
+        "tonalRamp": [
+          "#26233f",
+          "#8e85f7",
+          "#a9a1f5"
+        ]
+      },
+      "iris-strong": {
+        "role": "primary",
+        "displayName": "Iris Strong",
+        "canonical": "#a9a1f5"
+      },
+      "ink-on-iris": {
+        "role": "neutral",
+        "displayName": "Ink on Iris",
+        "canonical": "#17161b"
+      },
+      "destructive": {
+        "role": "secondary",
+        "displayName": "Destructive",
+        "canonical": "#d0313f"
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Danger",
+        "canonical": "#f2909b",
+        "tonalRamp": [
+          "#331a1e",
+          "#4d262c",
+          "#d0313f",
+          "#f2909b"
+        ]
+      },
+      "danger-tint": {
+        "role": "secondary",
+        "displayName": "Danger Tint",
+        "canonical": "#331a1e"
+      },
+      "danger-border": {
+        "role": "secondary",
+        "displayName": "Danger Border",
+        "canonical": "#4d262c"
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Success",
+        "canonical": "#7ee0b8",
+        "tonalRamp": [
+          "#12271c",
+          "#7ee0b8"
+        ]
+      },
+      "success-tint": {
+        "role": "secondary",
+        "displayName": "Success Tint",
+        "canonical": "#12271c"
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Warning",
+        "canonical": "#e8c37a",
+        "tonalRamp": [
+          "#2b2312",
+          "#e8c37a"
+        ]
+      },
+      "warning-tint": {
+        "role": "secondary",
+        "displayName": "Warning Tint",
+        "canonical": "#2b2312"
+      },
+      "chart-teal": {
+        "role": "tertiary",
+        "displayName": "Chart Teal",
+        "canonical": "#3fb5b5"
+      },
+      "chart-pink": {
+        "role": "tertiary",
+        "displayName": "Chart Pink",
+        "canonical": "#e58bb4"
+      },
+      "light-background": {
+        "role": "neutral",
+        "displayName": "Light Background",
+        "canonical": "#f7f6fd"
+      },
+      "light-card": {
+        "role": "neutral",
+        "displayName": "Light Card",
+        "canonical": "#ffffff"
+      },
+      "light-surface-2": {
+        "role": "neutral",
+        "displayName": "Light Surface 2",
+        "canonical": "#f0eefa"
+      },
+      "light-sidebar": {
+        "role": "neutral",
+        "displayName": "Light Sidebar",
+        "canonical": "#f3f1fb"
+      },
+      "light-sidebar-accent": {
+        "role": "neutral",
+        "displayName": "Light Sidebar Accent",
+        "canonical": "#e7e4f4"
+      },
+      "light-border": {
+        "role": "neutral",
+        "displayName": "Light Border",
+        "canonical": "#e4e2f1"
+      },
+      "light-input": {
+        "role": "neutral",
+        "displayName": "Light Input",
+        "canonical": "#d7d5e8"
+      },
+      "light-ink-hover": {
+        "role": "neutral",
+        "displayName": "Light Ink Hover",
+        "canonical": "#39383f"
+      },
+      "light-muted-foreground": {
+        "role": "neutral",
+        "displayName": "Light Muted Foreground",
+        "canonical": "#636175"
+      },
+      "light-text-secondary": {
+        "role": "neutral",
+        "displayName": "Light Text Secondary",
+        "canonical": "#66647a"
+      },
+      "light-iris": {
+        "role": "neutral",
+        "displayName": "Light Iris",
+        "canonical": "#5b4fe9",
+        "tonalRamp": [
+          "#4e42d9",
+          "#5b4fe9",
+          "#efedfc"
+        ]
+      },
+      "light-iris-strong": {
+        "role": "neutral",
+        "displayName": "Light Iris Strong",
+        "canonical": "#4e42d9"
+      },
+      "light-iris-tint": {
+        "role": "neutral",
+        "displayName": "Light Iris Tint",
+        "canonical": "#efedfc"
+      },
+      "light-danger-text": {
+        "role": "secondary",
+        "displayName": "Light Danger Text",
+        "canonical": "#a32333"
+      },
+      "light-danger-strong": {
+        "role": "secondary",
+        "displayName": "Light Danger Strong",
+        "canonical": "#b42234"
+      },
+      "light-danger-tint": {
+        "role": "secondary",
+        "displayName": "Light Danger Tint",
+        "canonical": "#f9e5e8"
+      },
+      "light-danger-border": {
+        "role": "secondary",
+        "displayName": "Light Danger Border",
+        "canonical": "#e8c7cc"
+      },
+      "light-success": {
+        "role": "secondary",
+        "displayName": "Light Success",
+        "canonical": "#1e9e5a"
+      },
+      "light-success-text": {
+        "role": "secondary",
+        "displayName": "Light Success Text",
+        "canonical": "#166b3f"
+      },
+      "light-success-tint": {
+        "role": "secondary",
+        "displayName": "Light Success Tint",
+        "canonical": "#e3f2e9"
+      },
+      "light-warning": {
+        "role": "secondary",
+        "displayName": "Light Warning",
+        "canonical": "#dd9c1e"
+      },
+      "light-warning-text": {
+        "role": "secondary",
+        "displayName": "Light Warning Text",
+        "canonical": "#7a5a10"
+      },
+      "light-warning-tint": {
+        "role": "secondary",
+        "displayName": "Light Warning Tint",
+        "canonical": "#faf0da"
+      },
+      "light-chart-pink": {
+        "role": "neutral",
+        "displayName": "Light Chart Pink",
+        "canonical": "#d6558f"
+      },
+      "template-teal": {
+        "role": "tertiary",
+        "displayName": "Template Teal",
+        "canonical": "#0e6e6e"
+      },
+      "template-teal-tint": {
+        "role": "tertiary",
+        "displayName": "Template Teal Tint",
+        "canonical": "#ddf3f2"
+      },
+      "template-pink": {
+        "role": "tertiary",
+        "displayName": "Template Pink",
+        "canonical": "#a62e74"
+      },
+      "template-pink-tint": {
+        "role": "tertiary",
+        "displayName": "Template Pink Tint",
+        "canonical": "#fbe3f0"
+      },
+      "template-amber": {
+        "role": "tertiary",
+        "displayName": "Template Amber",
+        "canonical": "#8a5e0a"
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "canonical": "#9c9aa4"
+      },
+      "dark-info": {
+        "role": "secondary",
+        "displayName": "Dark Info",
+        "canonical": "#8fd4f5"
+      },
+      "dark-success-surface": {
+        "role": "secondary",
+        "displayName": "Dark Success Surface",
+        "canonical": "#0f5132"
+      },
+      "dark-warning-surface": {
+        "role": "secondary",
+        "displayName": "Dark Warning Surface",
+        "canonical": "#6b4a0a"
+      },
+      "dark-info-surface": {
+        "role": "secondary",
+        "displayName": "Dark Info Surface",
+        "canonical": "#0c4a6e"
+      },
+      "dark-danger-surface": {
+        "role": "secondary",
+        "displayName": "Dark Danger Surface",
+        "canonical": "#8a1b28"
+      },
+      "code-plain": {
+        "role": "neutral",
+        "displayName": "Code Plain",
+        "canonical": "#ebeae7"
+      },
+      "code-gutter": {
+        "role": "neutral",
+        "displayName": "Code Gutter",
+        "canonical": "#82818e"
+      },
+      "black": {
+        "role": "neutral",
+        "displayName": "Black",
+        "canonical": "#000000"
+      },
+      "sample-rule": {
+        "role": "neutral",
+        "displayName": "Sample Rule",
+        "canonical": "#ccc"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing headline only."
+      },
+      "display-accent": {
+        "displayName": "Display Accent",
+        "purpose": "The one serif-italic accent word of the landing headline, in iris."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Gallery form template name."
+      },
+      "list-title": {
+        "displayName": "List Title",
+        "purpose": "Demo names in the landing list."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Panel and preview titles, header wordmark."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Landing intro."
+      },
+      "body-sm": {
+        "displayName": "Body Sm",
+        "purpose": "Descriptions, source links, alerts, toasts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, buttons, tabs."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Field descriptions and errors, badges below sm."
+      },
+      "mono-label": {
+        "displayName": "Mono Label",
+        "purpose": "API calls, status lines, gallery field labels, page sizes."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code editor."
+      },
+      "empty-title": {
+        "displayName": "Empty Title",
+        "purpose": "Empty-state title."
+      },
+      "separator": {
+        "displayName": "Separator",
+        "purpose": "Header \"/\" between logo and page name."
+      },
+      "caption-2xs": {
+        "displayName": "Caption 2Xs",
+        "purpose": "Design-system step, unused by pages."
+      },
+      "badge-sm": {
+        "displayName": "Badge Sm",
+        "purpose": "Small badge size, unused by pages."
+      },
+      "wordmark-lg": {
+        "displayName": "Wordmark Lg",
+        "purpose": "Large logo wordmark, unused by pages."
+      },
+      "heading-3xl": {
+        "displayName": "Heading 3Xl",
+        "purpose": "Design-system step, unused by pages."
+      },
+      "heading-4xl": {
+        "displayName": "Heading 4Xl",
+        "purpose": "Design-system step, unused by pages."
+      },
+      "chat-caption": {
+        "displayName": "Chat Caption",
+        "purpose": "Chat PDF card caption (src/main.css)."
+      },
+      "chat-note": {
+        "displayName": "Chat Note",
+        "purpose": "Chat PDF card fallback note (src/main.css)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "control-edge",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Tailwind shadow-xs at 5% under buttons, inputs and selects, with a 1px inset highlight."
+      },
+      {
+        "name": "popover",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Tailwind shadow-lg at 5% under menus and toasts."
+      },
+      {
+        "name": "shadow-overlay",
+        "value": "0 8px 24px rgba(23, 22, 27, 0.1)",
+        "purpose": "Design-system overlay token."
+      },
+      {
+        "name": "preview-lift",
+        "value": "0 24px 64px -24px rgb(0 0 0 / 0.7)",
+        "purpose": "The landing preview frame only."
+      },
+      {
+        "name": "page-sheet",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.35)",
+        "purpose": "The PDF canvas in the chat PDF card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-instant",
+        "value": "calc(80ms * var(--motion-scale))",
+        "purpose": "Instant feedback."
+      },
+      {
+        "name": "duration-fast",
+        "value": "calc(120ms * var(--motion-scale))",
+        "purpose": "Fast state changes."
+      },
+      {
+        "name": "duration-base",
+        "value": "calc(180ms * var(--motion-scale))",
+        "purpose": "Default transitions and reveal."
+      },
+      {
+        "name": "duration-slow",
+        "value": "calc(260ms * var(--motion-scale))",
+        "purpose": "Slower transitions."
+      },
+      {
+        "name": "duration-slower",
+        "value": "calc(360ms * var(--motion-scale))",
+        "purpose": "Slowest transitions."
+      },
+      {
+        "name": "ease-enter",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entering elements."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "Leaving elements."
+      },
+      {
+        "name": "ease-move",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Moving elements."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Design-system overshoot token; linear() spring where supported."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "md (useMediaQuery)",
+        "value": "800px"
+      },
+      {
+        "name": "landing split",
+        "value": "960px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per view.",
+      "html": "<button class=\"ds-btn-primary\">Render PDF</button>",
+      "css": ".ds-btn-primary{background:var(--primary);color:var(--primary-foreground);border:1px solid var(--primary);border-radius:var(--radius-lg);height:32px;padding:0 11px;font:500 14px/20px var(--font-sans);cursor:pointer}.ds-btn-primary:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 1px var(--background),0 0 0 3px var(--ring)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions; the header API key link on demo pages.",
+      "html": "<button class=\"ds-btn-outline\">Get an API key</button>",
+      "css": ".ds-btn-outline{background:color-mix(in srgb,var(--input) 32%,transparent);color:var(--foreground);border:1px solid var(--input);border-radius:var(--radius-lg);height:32px;padding:0 11px;font:500 14px/20px var(--font-sans);cursor:pointer}.ds-btn-outline:hover{background:color-mix(in srgb,var(--input) 64%,transparent)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 1px var(--background),0 0 0 3px var(--ring)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Header nav and Add row.",
+      "html": "<button class=\"ds-btn-ghost\">All demos</button>",
+      "css": ".ds-btn-ghost{background:transparent;color:var(--foreground);border:1px solid transparent;border-radius:var(--radius-lg);height:28px;padding:0 9px;font:500 14px/20px var(--font-sans);cursor:pointer}.ds-btn-ghost:hover{background:var(--accent)}.ds-btn-ghost:focus-visible{outline:none;box-shadow:0 0 0 1px var(--background),0 0 0 3px var(--ring)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text and number fields.",
+      "html": "<input class=\"ds-input\" placeholder=\"Invoice number\">",
+      "css": ".ds-input{background:color-mix(in srgb,var(--input) 32%,transparent);color:var(--foreground);border:1px solid var(--input);border-radius:var(--radius-lg);height:30px;padding:0 11px;font:400 14px/20px var(--font-sans)}.ds-input::placeholder{color:color-mix(in srgb,var(--muted-foreground) 72%,transparent)}.ds-input:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 24%,transparent)}"
+    },
+    {
+      "name": "HTTP Chip",
+      "kind": "chip",
+      "refersTo": "http-chip",
+      "description": "The method of an API call, beside its mono path.",
+      "html": "<span class=\"ds-api\"><span class=\"ds-chip\">POST</span>/v1/render</span>",
+      "css": ".ds-api{display:inline-flex;align-items:center;gap:8px;font:400 12px/16px var(--font-mono);color:var(--text-secondary)}.ds-chip{background:var(--surface-2);color:var(--foreground);border-radius:var(--radius-md);padding:2px 8px;font:500 12px/1 var(--font-mono)}"
+    },
+    {
+      "name": "Demo Header",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Logo to /, page name, source links, nav.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-logo\" href=\"/\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"3\" width=\"13\" height=\"13\" rx=\"3\" fill=\"var(--iris)\"/><rect x=\"3\" y=\"8\" width=\"13\" height=\"13\" rx=\"3\" fill=\"var(--ink)\"/></svg>Revecto <b>demos</b></a><span class=\"ds-sep\">/</span><span class=\"ds-page\">Template editor</span></header>",
+      "css": ".ds-header{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;background:var(--background);border-bottom:1px solid var(--border);font-family:var(--font-sans)}.ds-logo{display:flex;align-items:center;gap:8px;color:var(--foreground);text-decoration:none;font:600 14px/20px var(--font-sans)}.ds-sep{font:300 18px/28px var(--font-sans);color:var(--border-strong)}.ds-page{font:500 14px/20px var(--font-sans);color:var(--text-secondary)}"
+    },
+    {
+      "name": "Gallery Rail Card",
+      "kind": "custom",
+      "refersTo": "rail-tab-active",
+      "description": "Selected template in the gallery rail.",
+      "html": "<button class=\"ds-rail\"><span class=\"ds-thumb\"></span><span>Invoice</span></button>",
+      "css": ".ds-rail{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid color-mix(in srgb,var(--iris) 30%,transparent);border-radius:var(--radius-lg);background:var(--iris-tint);color:var(--foreground);font:500 14px/20px var(--font-sans);text-align:left}.ds-thumb{width:64px;height:64px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2)}"
+    },
+    {
+      "name": "Landing Preview Frame",
+      "kind": "card",
+      "refersTo": "preview-frame",
+      "description": "The selected demo capture on the landing.",
+      "html": "<section class=\"ds-frame\"><div class=\"ds-frame-head\">Template gallery</div><div class=\"ds-frame-body\"></div></section>",
+      "css": ".ds-frame{background:var(--card);border:1px solid var(--border-strong);border-radius:var(--radius-xl);overflow:hidden;box-shadow:0 24px 64px -24px rgb(0 0 0 / 0.7)}.ds-frame-head{min-height:48px;display:flex;align-items:center;padding:8px 16px;background:var(--background);border-bottom:1px solid var(--border);font:600 14px/20px var(--font-sans);color:var(--foreground)}.ds-frame-body{aspect-ratio:16/10;background:var(--background)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Proof Sheet",
+    "overview": "The demos are the Revecto product held up to the light: the same dark indigo ground, hairline borders and iris accent as www.revecto.dev and app.revecto.dev, with every demo showing the real API call and the real PDF it produced. The system is the Revecto design system v4.0.2 (`src/theme.css`, `src/components/ui/`), taken as-is; this file records how the demo pages use it.\n\nDensity is that of a developer tool: 14px UI text, 32px controls, 1px borders between flat panels, and mono labels for anything that names an API, a file or a page size. Expression is held to two places: the faint 48px grid behind workspaces, and one serif-italic word in the landing headline.\n\nOnly the dark theme ships: every page sets `class=\"dark\"` on `<html>`. The theme file also carries the design system's light palette, documented below so the tokens stay complete.\n\n**Motion.** Short and functional. Durations scale with `--motion-scale` (0.01 under `prefers-reduced-motion`): 80, 120, 180, 260 and 360ms, plus 150 and 200ms. Easings: `--ease-enter` `cubic-bezier(0.16, 1, 0.3, 1)`, `--ease-exit` `cubic-bezier(0.7, 0, 0.84, 0)`, `--ease-move` `cubic-bezier(0.65, 0, 0.35, 1)` and `--ease-spring` (a design-system token with overshoot, `linear()` where supported). Reveal fades in from 4px below; toasts slide with `cubic-bezier(.22,1,.36,1)` over .5s.",
+    "keyCharacteristics": [
+      "Dark indigo-black ground with flat, bordered panels; no gradient fills.",
+      "Iris (`iris`) is the only accent, on the one primary action, the selection and focus.",
+      "Inter for the UI, JetBrains Mono for API calls and labels, Source Serif 4 italic for one accent word.",
+      "Self-hosted fonts and assets only; the only other origin is Cloudflare's Turnstile."
+    ],
+    "rules": [
+      {
+        "name": "The One Iris Rule",
+        "body": "Iris marks the one primary action, the current selection and focus. On a demo page the page's Create PDF or Render PDF is the only filled iris button; the header's \"Get an API key\" is outlined there.",
+        "section": "colors"
+      },
+      {
+        "name": "The No New Hex Rule",
+        "body": "Page code uses theme tokens only; a new color goes into the design system, not into a page.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Serif Word Rule",
+        "body": "Source Serif 4 italic appears once per page at most, on one word of a headline, in iris.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Literal Rule",
+        "body": "JetBrains Mono marks only what a developer would type or read back: methods, paths, file names, field names, sizes, timings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Panels never float: a new surface is a tonal step with a hairline, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the theme tokens (`bg-card`, `text-text-secondary`, `border-border-strong`) and the design-system components in `src/components/ui/` as they are.",
+      "**Do** keep one filled iris button per view (The One Iris Rule).",
+      "**Do** put API calls, file names and page sizes in JetBrains Mono at 12px, text-secondary.",
+      "**Do** separate panels with 1px hairlines (`hairline`) on tonal steps.",
+      "**Do** self-host every font and asset; the CSP allows only the page's own origin and Cloudflare's Turnstile."
+    ],
+    "donts": [
+      "**Don't** add a second accent hue; status colors appear only on status.",
+      "**Don't** use the serif outside the one headline accent word.",
+      "**Don't** load fonts with `next/font` or a CDN, or add a stylesheet from another origin.",
+      "**Don't** bring back OpenUI's default blue or white controls in the chat.",
+      "**Don't** change a design-system token value from a page; change the design system."
+    ]
+  }
+}

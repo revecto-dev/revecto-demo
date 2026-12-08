@@ -2,12 +2,14 @@ const text = (name, label) => ({ name, label, type: "text" });
 const number = (name, label) => ({ name, label, type: "number" });
 
 /**
- * The gallery's templates as the page shows them: card text, form fields in order, and the sample
- * values the form starts with. A list field holds rows of its own fields, between `min` and `max`.
+ * The gallery's templates as the page shows them: name, description, paper size, form fields in
+ * order, and the sample values the form starts with. A list field holds rows of its own fields,
+ * between `min` and `max`.
  */
 export const TEMPLATES = [
   {
     id: "invoice",
+    page: "A4",
     name: "Invoice",
     description: "A one-page invoice with line items, tax and totals.",
     fields: [
@@ -42,6 +44,7 @@ export const TEMPLATES = [
   },
   {
     id: "receipt",
+    page: "A5",
     name: "Receipt",
     description: "A short A5 receipt.",
     fields: [
@@ -69,6 +72,7 @@ export const TEMPLATES = [
   },
   {
     id: "certificate",
+    page: "A4 landscape",
     name: "Certificate",
     description: "A landscape certificate with a Google Fonts typeface.",
     fields: [text("recipient", "Recipient"), text("title", "Course or title"), text("date", "Date"), text("issuer", "Issued by")],
@@ -81,6 +85,7 @@ export const TEMPLATES = [
   },
   {
     id: "report",
+    page: "A4",
     name: "Report with chart",
     description: "A one-page report with a bar chart and a table.",
     fields: [

@@ -1,46 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Revecto demos</title>
-    <link rel="stylesheet" href="/src/landing.css" />
+    <meta name="description" content="Try the Revecto HTML-to-PDF API without an account: Prompt to PDF, a template gallery and a template editor, each linked to its source code." />
   </head>
   <body>
-    <main class="landing">
-      <header class="landing-header">
-        <a class="landing-home" href="https://www.revecto.dev" aria-label="revecto.dev">
-          <img class="landing-logo" src="/src/revecto-logo.svg" alt="Revecto" width="40" height="40" />
-        </a>
-        <h1>Revecto demos</h1>
-        <p class="landing-subtitle">Turn HTML into PDFs from a chat, a template or your own code.</p>
-        <a class="landing-cta" href="https://app.revecto.dev">Get an API key</a>
-      </header>
-      <ul class="landing-demos">
-        <li>
-          <a class="landing-card" href="/openui-chat/">
-            <h2>Chat to PDF</h2>
-            <p>Describe a document. An AI model writes it and Revecto renders the PDF.</p>
-          </a>
-        </li>
-        <li>
-          <a class="landing-card" href="/templates/">
-            <h2>Template gallery</h2>
-            <p>Fill in an invoice, receipt, certificate or report and download the PDF.</p>
-          </a>
-        </li>
-        <li>
-          <a class="landing-card" href="/playground/">
-            <h2>HTML playground</h2>
-            <p>Paste HTML and CSS, pick an engine and see the PDF.</p>
-          </a>
-        </li>
-      </ul>
-    </main>
-    <footer class="landing-footer">
-      <a href="https://www.revecto.dev">revecto.dev</a>
-      <a href="https://docs.revecto.dev">Docs</a>
-      <a href="https://app.revecto.dev">Get an API key</a>
-    </footer>
+    <div id="root">
+      <main>
+        <h1>Try the API. Get the PDF.</h1>
+        <p>Three demos that call the real Revecto API. No account needed, and each one links to its source.</p>
+        <p><a href="https://app.revecto.dev">Get an API key</a> · <a href="https://docs.revecto.dev">Read the docs</a></p>
+        <ul>
+          <li><a href="/openui-chat/">Prompt to PDF</a>: Describe a document and get it back as a PDF.</li>
+          <li><a href="/templates/">Template gallery</a>: Pick a template, fill in its form, create the PDF.</li>
+          <li><a href="/editor/">Template editor</a>: Edit the HTML and its sample data, see the PDF.</li>
+        </ul>
+      </main>
+    </div>
+    <script type="module" src="/src/landing/main.jsx"></script>
   </body>
 </html>
