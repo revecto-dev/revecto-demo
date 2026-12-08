@@ -5,7 +5,7 @@ import multilingual from "../../playground-examples/multilingual.html?raw";
 import receipt from "../../playground-examples/receipt.html?raw";
 import report from "../../playground-examples/report.html?raw";
 
-/** The editor's examples, in menu order: each docs example's HTML, engine and render options. */
+/** The docs examples, in menu order: each one's HTML, engine and render options. */
 export const EXAMPLES = [
   { name: "receipt", label: "Receipt (Forme)", engine: "forme", options: { paper_size: "A5", tagged: false }, html: receipt },
   { name: "report", label: "Multi-page report (Forme)", engine: "forme", options: { paper_size: "A4" }, html: report },
