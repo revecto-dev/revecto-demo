@@ -9,6 +9,7 @@ describe("SOURCES", () => {
       chat: [
         { label: "page", href: `${REPO}/blob/main/src/App.jsx` },
         { label: "Worker", href: `${REPO}/blob/main/worker/chat.js` },
+        { label: "API call", href: `${REPO}/blob/main/worker/render-pdf.js` },
       ],
       templates: [
         { label: "page", href: `${REPO}/tree/main/src/templates` },

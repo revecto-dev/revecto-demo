@@ -25,7 +25,7 @@ describe("DemoHeader", () => {
   });
 
   it.each([
-    ["chat", ["page", "Worker"]],
+    ["chat", ["page", "Worker", "API call"]],
     ["templates", ["page", "Worker", "templates"]],
     ["editor", ["page", "Worker"]],
   ])("links the %s page to each of its sources", (demo, labels) => {

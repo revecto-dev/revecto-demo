@@ -11,6 +11,7 @@ export const SOURCES = {
   chat: [
     { label: "page", href: file("src/App.jsx") },
     { label: "Worker", href: file("worker/chat.js") },
+    { label: "API call", href: file("worker/render-pdf.js") },
   ],
   templates: [
     { label: "page", href: folder("src/templates") },
