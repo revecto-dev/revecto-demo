@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -8,31 +7,26 @@ import { API_KEY_URL, DOCS_URL, REPO_URL } from "./links.js";
 const textLink =
   "inline-flex h-6 items-center rounded-sm px-1 text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
-/** "Source:" and a GitHub link per entry of `sources`; `name` prefixes each link's accessible name. */
-export function SourceLinks({ sources, name }) {
+/** "Example:" and a GitHub link to `example`; `name` prefixes the link's accessible name. */
+export function ExampleLink({ example, name }) {
   return (
     <div className="flex items-center gap-1 text-sm text-text-secondary">
       <GitHubIcon className="size-4 shrink-0" />
-      <span className="ms-1">Source:</span>
-      {sources.map(({ label, href }, index) => (
-        <Fragment key={href}>
-          {index > 0 && <span aria-hidden="true">·</span>}
-          <a className={textLink} href={href} aria-label={`${name ? `${name} ` : ""}${label} source on GitHub`}>
-            {label}
-          </a>
-        </Fragment>
-      ))}
+      <span className="ms-1">Example:</span>
+      <a className={textLink} href={example.href} aria-label={`${name} example (${example.label}) on GitHub`}>
+        {example.label}
+      </a>
     </div>
   );
 }
 
 /**
  * The top bar of every demo page: the logo linking to the demo home, the page name, the page's
- * source links, "All demos" and "Get an API key". Without `page` it is the landing's bar, with
- * Docs and the repository instead. Below `lg` the page name and sources wrap onto a second row
- * under the logo and nav, and the DOM follows that order so Tab moves in reading order.
+ * example link, "All demos" and "Get an API key". Without `page` it is the landing's bar, with
+ * Docs and the examples repository instead. Below `lg` the page name and example link wrap onto a
+ * second row under the logo and nav, and the DOM follows that order so Tab moves in reading order.
  */
-export function DemoHeader({ page, sources = [] }) {
+export function DemoHeader({ page, example }) {
   const wide = useMediaQuery("lg");
   const logo = (
     <a
@@ -52,9 +46,9 @@ export function DemoHeader({ page, sources = [] }) {
         </Button>
       ) : (
         <>
-          <Button variant="ghost" size="sm" render={<a href={REPO_URL} aria-label="Source" />}>
+          <Button variant="ghost" size="sm" render={<a href={REPO_URL} aria-label="Examples on GitHub" />}>
             <GitHubIcon className="size-4" />
-            <span className="max-sm:hidden">Source</span>
+            <span className="max-sm:hidden">Examples</span>
           </Button>
           <Button variant="ghost" size="sm" render={<a href={DOCS_URL} />}>
             Docs
@@ -75,9 +69,9 @@ export function DemoHeader({ page, sources = [] }) {
       <h1 className="truncate text-sm font-medium text-text-secondary">{page}</h1>
     </div>
   );
-  const source = page && (
+  const exampleLink = page && (
     <div className="ms-auto">
-      <SourceLinks sources={sources} />
+      <ExampleLink example={example} name={page} />
     </div>
   );
 
@@ -88,7 +82,7 @@ export function DemoHeader({ page, sources = [] }) {
         {!page || wide ? (
           <>
             {name}
-            {source}
+            {exampleLink}
             {nav}
           </>
         ) : (
@@ -96,7 +90,7 @@ export function DemoHeader({ page, sources = [] }) {
             {nav}
             <span className="basis-full" aria-hidden="true" />
             {name}
-            {source}
+            {exampleLink}
           </>
         )}
       </div>

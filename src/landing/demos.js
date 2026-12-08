@@ -1,4 +1,4 @@
-import { SOURCES } from "../links.js";
+import { EXAMPLES } from "../links.js";
 
 /** The three demos, in list order: what each one calls, where it lives and its preview screenshot. */
 export const DEMOS = [
@@ -9,7 +9,7 @@ export const DEMOS = [
     method: "POST",
     path: "/v1/convert",
     href: "/openui-chat/",
-    sources: SOURCES.chat,
+    example: EXAMPLES.chat,
     preview: { src: "/previews/chat.webp", alt: "Prompt to PDF: a prompt for an invoice and the PDF it produced." },
   },
   {
@@ -19,7 +19,7 @@ export const DEMOS = [
     method: "POST",
     path: "/v1/render",
     href: "/templates/",
-    sources: SOURCES.templates,
+    example: EXAMPLES.templates,
     preview: { src: "/previews/templates.webp", alt: "The template gallery: the invoice form beside its sample PDF." },
   },
   {
@@ -29,7 +29,7 @@ export const DEMOS = [
     method: "POST",
     path: "/v1/convert",
     href: "/editor/",
-    sources: SOURCES.editor,
+    example: EXAMPLES.editor,
     preview: { src: "/previews/editor.webp", alt: "The template editor: the HTML source beside the rendered PDF." },
   },
 ];

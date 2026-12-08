@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HttpChip } from "@/components/ui/http-chip";
 import { cn } from "@/lib/utils";
-import { DemoHeader, SourceLinks } from "../demo-header.jsx";
+import { DemoHeader, ExampleLink } from "../demo-header.jsx";
 import { API_KEY_URL, DOCS_URL } from "../links.js";
 import { DEMOS, searchFor, selectedDemo } from "./demos.js";
 
@@ -50,7 +50,7 @@ function Preview({ demo }) {
         <ApiCall demo={demo} />
         <span className="ms-auto flex flex-wrap items-center gap-x-4">
           <OpenLink demo={demo} />
-          <SourceLinks sources={demo.sources} name={demo.name} />
+          <ExampleLink example={demo.example} name={demo.name} />
         </span>
       </div>
       <div className="relative aspect-[16/10] bg-background">
@@ -159,7 +159,7 @@ export function LandingPage() {
                       <ApiCall demo={demo} />
                       <OpenLink demo={demo} />
                     </div>
-                    <SourceLinks sources={demo.sources} name={demo.name} />
+                    <ExampleLink example={demo.example} name={demo.name} />
                   </div>
                 </li>
               );

@@ -22,7 +22,7 @@ Success is a visitor who tried a demo and goes on to get an API key at app.revec
 
 ## Positioning
 
-One HTTPS call turns HTML into a PDF, rendered with Chromium or Forme. Templates are HTML filled with JSON data through Mustache. The demos run the real public API (`api.eu.revecto.dev`), not a mock. Their source is public (`revecto-dev/revecto-demo`), and each demo links to its own code.
+One HTTPS call turns HTML into a PDF, rendered with Chromium or Forme. Templates are HTML filled with JSON data through Mustache. The demos run the real public API (`api.eu.revecto.dev`), not a mock. Their source is public (`revecto-dev/revecto-demo`), and each demo links to a runnable example in `revecto-dev/revecto-examples`.
 
 ## Operating Context
 

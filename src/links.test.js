@@ -1,25 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { SOURCES } from "./links.js";
+import { EXAMPLES, REPO_URL } from "./links.js";
 
-const REPO = "https://github.com/revecto-dev/revecto-demo";
-
-describe("SOURCES", () => {
-  it("points each demo at its page and its Worker route on main", () => {
-    expect(SOURCES).toEqual({
-      chat: [
-        { label: "page", href: `${REPO}/blob/main/src/App.jsx` },
-        { label: "Worker", href: `${REPO}/blob/main/worker/chat.js` },
-        { label: "API call", href: `${REPO}/blob/main/worker/render-pdf.js` },
-      ],
-      templates: [
-        { label: "page", href: `${REPO}/tree/main/src/templates` },
-        { label: "Worker", href: `${REPO}/blob/main/worker/templates.js` },
-        { label: "templates", href: `${REPO}/tree/main/document-templates` },
-      ],
-      editor: [
-        { label: "page", href: `${REPO}/tree/main/src/editor` },
-        { label: "Worker", href: `${REPO}/blob/main/worker/playground.js` },
-      ],
+describe("EXAMPLES", () => {
+  it("points each demo at its runnable example on main", () => {
+    expect(EXAMPLES).toEqual({
+      chat: { label: "Next.js", href: "https://github.com/revecto-dev/revecto-examples/tree/main/prompt-to-pdf" },
+      templates: {
+        label: "Vite + Express",
+        href: "https://github.com/revecto-dev/revecto-examples/tree/main/template-gallery",
+      },
+      editor: {
+        label: "Vite + Hono on Workers",
+        href: "https://github.com/revecto-dev/revecto-examples/tree/main/template-editor",
+      },
     });
+  });
+
+  it("links the repository button to the examples repository", () => {
+    expect(REPO_URL).toBe("https://github.com/revecto-dev/revecto-examples");
   });
 });

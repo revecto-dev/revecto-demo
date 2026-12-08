@@ -13,7 +13,7 @@ import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { DemoHeader } from "../demo-header.jsx";
 import { useLeaveGuard } from "../leave-guard.js";
-import { SOURCES } from "../links.js";
+import { EXAMPLES } from "../links.js";
 import { PdfPages } from "../PdfPages.jsx";
 import { FirstPage } from "../PdfPreview.jsx";
 import { pdfBytes, saveBlob } from "../pdf-file.js";
@@ -402,7 +402,7 @@ export function TemplatesPage() {
 
   return (
     <div className="flex min-h-dvh flex-col md:h-dvh">
-      <DemoHeader page="Template gallery" sources={SOURCES.templates} />
+      <DemoHeader page="Template gallery" example={EXAMPLES.templates} />
       <Tabs
         value={selected}
         onValueChange={select}

@@ -17,7 +17,7 @@ import { PdfPreview } from "./PdfPreview.jsx";
 import { UserMessage } from "./UserMessage.jsx";
 import { verifiedFetch } from "./verified-fetch.js";
 import { DemoHeader } from "./demo-header.jsx";
-import { SOURCES } from "./links.js";
+import { EXAMPLES } from "./links.js";
 import logoUrl from "./revecto-logo.svg";
 
 const llm = fetchLLM({
@@ -168,7 +168,7 @@ const theme = {
 export default function App() {
   return (
     <div className="flex h-dvh flex-col">
-      <DemoHeader page="Prompt to PDF" sources={SOURCES.chat} />
+      <DemoHeader page="Prompt to PDF" example={EXAMPLES.chat} />
       <div className="demo-chat relative min-h-0 flex-1">
         <AgentInterface
           llm={llm}

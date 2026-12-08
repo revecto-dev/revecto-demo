@@ -388,7 +388,7 @@ Gently rounded rectangles. Controls and cards use 8px (`--radius-lg`, `--radius-
 - **Shape:** 8px radius, 1px border, 500 weight; 32px tall from `sm`, 36px below (`size="sm"` 28px/32px, `size="lg"` 36px/40px). Touch pointers get a 44px hit area.
 - **Primary:** iris fill, ink-on-iris text, a 24% iris glow. Hover and pressed: iris at 90%.
 - **Outline:** hairline-strong border, input-tinted fill (32%, 64% on hover), ink text. Used for "Read the docs" and the header's "Get an API key" on demo pages.
-- **Ghost:** no border or fill; raised fill on hover. Header nav ("All demos", "Docs", "Source") and "Add row".
+- **Ghost:** no border or fill; raised fill on hover. Header nav ("All demos", "Docs", "Examples") and "Add row".
 - **Focus:** a 2px iris ring with a 1px offset on the ground color.
 - **Loading:** the label turns transparent and a spinner sits in its place.
 
@@ -419,8 +419,8 @@ Gently rounded rectangles. Controls and cards use 8px (`--radius-lg`, `--radius-
 - **Toast:** panel, 8px radius, popover shadow, stacked; error toasts shake 3px, success toasts pulse (no motion under reduced motion). The editor uses them for render failures and Undo.
 
 ### Navigation
-- **Demo header:** the Revecto logo (22px mark, "demos" in 14px semibold) linking to `/`; on demo pages a "/" separator, the page name and its source links; on the right the nav. Text links are 24px tall, ink, underline on hover.
-- **Source links:** a GitHub icon, "Source:" and one link per file, separated by "·", in 14px text-secondary.
+- **Demo header:** the Revecto logo (22px mark, "demos" in 14px semibold) linking to `/`; on demo pages a "/" separator, the page name and its example link; on the right the nav. Text links are 24px tall, ink, underline on hover.
+- **Example link:** a GitHub icon, "Example:" and the stack as one link, in 14px text-secondary.
 
 ### PDF viewer (signature)
 The design system's PreviewToolbar over a PDF stage: file name, page indicator (mono, tabular), zoom and Download; the editor adds a page-size select, the gallery a page-size chip. In the editor the toolbar is 40px tall on a raised stage; in the gallery it is 48px over the grid ground. Pages render through pdf.js as white sheets.

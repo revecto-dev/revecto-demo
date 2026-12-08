@@ -1,5 +1,7 @@
 # revecto-demo
 
+This repository is the demo site. Runnable examples of each demo live in [revecto-dev/revecto-examples](https://github.com/revecto-dev/revecto-examples).
+
 Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. The template editor at `/editor/` renders a template's HTML filled with your JSON data, with the engine you pick; `/playground/` redirects to it. Nothing is stored on the server.
 
 Each demo's API call is in one file:
