@@ -89,6 +89,14 @@ export function LandingPage() {
     window.history.replaceState(null, "", searchFor(window.location.search, demo.id) + window.location.hash);
   };
 
+  // Below 960px the preview sits under the list, so a click brings it into view; the arrow keys keep focus in the list.
+  const pick = (event, demo) => {
+    select(demo);
+    if (event.detail > 0 && !window.matchMedia("(min-width: 960px)").matches) {
+      document.getElementById("demo-preview")?.scrollIntoView({ block: "nearest" });
+    }
+  };
+
   const onKeyDown = (event, index) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!step) return;
@@ -127,7 +135,7 @@ export function LandingPage() {
                 // The row also selects on a click outside its button and links; the button carries the keyboard.
                 <li
                   key={demo.id}
-                  onClick={() => select(demo)}
+                  onClick={(event) => pick(event, demo)}
                   className={cn(
                     "cursor-pointer border-b border-l-[3px] pb-5 hover:bg-card/60",
                     on ? "border-l-iris bg-card hover:bg-card" : "border-l-transparent",
