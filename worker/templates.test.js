@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FORME_REFUSED_LINE, RENDER_FAILED_LINE, RENDER_TOO_LARGE_LINE } from "./config.js";
-import { handleTemplates, renderRequest } from "./templates.js";
+import { renderRequest } from "./template-data.js";
+import { handleTemplates } from "./templates.js";
 
 const env = {
   REVECTO_API_URL: "http://revecto.test",

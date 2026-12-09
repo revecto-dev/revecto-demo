@@ -15,38 +15,13 @@ function configProblem(env) {
   }
 }
 
-async function readChatBody(request) {
-  try {
-    const body = await request.json();
-    return Array.isArray(body?.messages) ? body : null;
-  } catch {
-    return null;
-  }
-}
-
 const notSet = (name) => json({ error: `${name} is not set` }, 503);
 
-/** Serves POST /templates/api/render: a saved Revecto template rendered with the visitor's fields. */
-function serveTemplates(request, env) {
-  if (request.method !== "POST") {
-    return json({ error: "method not allowed" }, 405);
-  }
-  if (!env.REVECTO_API_KEY) {
-    return notSet("REVECTO_API_KEY");
-  }
-  return handleTemplates(request, env, { missingSetting: notSet });
-}
-
-/** Serves POST /playground/api/render: the visitor's HTML converted with the engine they picked. */
-function servePlayground(request, env) {
-  if (request.method !== "POST") {
-    return json({ error: "method not allowed" }, 405);
-  }
-  if (!env.REVECTO_API_KEY) {
-    return notSet("REVECTO_API_KEY");
-  }
-  return handlePlayground(request, env);
-}
+/** The render routes: a saved template filled with the visitor's fields, and the visitor's HTML. */
+const RENDER_ROUTES = {
+  "/templates/api/render": (request, env) => handleTemplates(request, env, { missingSetting: notSet }),
+  "/playground/api/render": (request, env) => handlePlayground(request, env),
+};
 
 /**
  * Serves POST /openui-chat/api/chat, the model chat as an AG-UI event stream,
@@ -55,20 +30,18 @@ function servePlayground(request, env) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/templates/api/render") {
-      return serveTemplates(request, env);
-    }
-    if (pathname === "/playground/api/render") {
-      return servePlayground(request, env);
-    }
-    if (pathname !== "/openui-chat/api/chat") {
+    const render = RENDER_ROUTES[pathname];
+    if (!render && pathname !== "/openui-chat/api/chat") {
       return json({ error: "not found" }, 404);
     }
     if (request.method !== "POST") {
       return json({ error: "method not allowed" }, 405);
     }
-    const body = await readChatBody(request);
-    if (body === null) {
+    if (render) {
+      return env.REVECTO_API_KEY ? render(request, env) : notSet("REVECTO_API_KEY");
+    }
+    const body = await request.json().catch(() => null);
+    if (!Array.isArray(body?.messages)) {
       return json({ error: "invalid request" }, 400);
     }
     const problem = configProblem(env);

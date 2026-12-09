@@ -1,6 +1,6 @@
-import { FORME_REFUSED_LINE, RENDER_FAILED_LINE, RENDER_TOO_LARGE_LINE } from "./config.js";
+import { RENDER_FAILED_LINE } from "./config.js";
 import { interpolate } from "./interpolate.js";
-import { toBase64 } from "./render-pdf.js";
+import { postRevecto, renderFailure } from "./revecto.js";
 
 const MAX_HTML_BYTES = 102400;
 const MAX_DATA_BYTES = 32768;
@@ -11,7 +11,6 @@ const FILL_ERRORS = {
   too_complex: "Filling the template takes more than 250,000 steps. Use fewer or smaller sections.",
 };
 const ENGINES = new Set(["forme", "chromium"]);
-const TOO_LARGE_CODES = new Set(["render_deadline_exceeded", "engine_limit_exceeded"]);
 
 /** The render options a request may carry: those of the editor's starters and its paper sizes. */
 const OPTIONS = [
@@ -37,14 +36,6 @@ function sameOptions(value, allowed) {
 
 const isKnownOptions = (value) => isPlainObject(value) && OPTIONS.some((allowed) => sameOptions(value, allowed));
 
-async function readBody(request) {
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
-}
-
 const byteLength = (text) => new TextEncoder().encode(text).length;
 
 /** The first validation error of the body, or null. `data` may be left out, which fills with `{}`. */
@@ -56,12 +47,6 @@ function validationError(body) {
   if (!ENGINES.has(body.engine)) return "engine is invalid.";
   if (Object.hasOwn(body, "options") && !isKnownOptions(body.options)) return "options is invalid.";
   return null;
-}
-
-/** The X-Render-Time-Ms header as a number, or null when it is absent or not a number. */
-function renderTime(header) {
-  const ms = header?.trim() ? Number(header) : NaN;
-  return Number.isFinite(ms) ? ms : null;
 }
 
 /** The X-Skipped-Resources-Detail header's `<reason>=<url>` pairs, split on the first `=`; a token without one is dropped. */
@@ -83,10 +68,7 @@ function skippedResources(header) {
  * `REVECTO_API_KEY` as plain strings.
  */
 export async function handlePlayground(request, env, deps = {}) {
-  const doFetch = deps.fetch ?? fetch;
-  const onError = deps.onError ?? (() => {});
-
-  const body = await readBody(request);
+  const body = await request.json().catch(() => null);
   if (!isPlainObject(body)) return invalid("invalid request");
   const error = validationError(body);
   if (error) return invalid(error);
@@ -101,32 +83,20 @@ export async function handlePlayground(request, env, deps = {}) {
     return json(payload, status);
   };
 
-  let response;
-  let bytes;
+  let rendered;
   try {
-    response = await doFetch(`${env.REVECTO_API_URL}/v1/convert`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.REVECTO_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ html, engine, ...(options && { options }) }),
-    });
-    if (response.status === 200) bytes = new Uint8Array(await response.arrayBuffer());
+    rendered = await postRevecto(env, "/v1/convert", { html, engine, ...(options && { options }) }, deps.fetch);
   } catch (error) {
-    onError(error);
+    deps.onError?.(error);
     return answer(502, { error: RENDER_FAILED_LINE }, null);
   }
 
-  const renderMs = renderTime(response.headers.get("X-Render-Time-Ms"));
-  if (response.status === 200) {
+  const { response, pdf, renderMs } = rendered;
+  if (pdf) {
     const skipped = skippedResources(response.headers.get("X-Skipped-Resources-Detail"));
-    return answer(200, { pdf_base64: toBase64(bytes), filename: "playground.pdf", engine, render_ms: renderMs, skipped }, renderMs);
+    return answer(200, { pdf_base64: pdf.toString("base64"), filename: "playground.pdf", engine, render_ms: renderMs, skipped }, renderMs);
   }
 
-  const failure = response.status === 422 ? await response.json().catch(() => null) : null;
-  if (failure?.code === "unsupported_document") {
-    const unsupported = Array.isArray(failure.unsupported) ? failure.unsupported : [];
-    return answer(422, { error: FORME_REFUSED_LINE, unsupported }, renderMs);
-  }
-  onError(new Error(`Revecto /v1/convert answered ${response.status}`));
-  if (TOO_LARGE_CODES.has(failure?.code)) return answer(422, { error: RENDER_TOO_LARGE_LINE }, renderMs);
-  return answer(502, { error: RENDER_FAILED_LINE }, renderMs);
+  const { status, ...failure } = await renderFailure(response, "/v1/convert", deps.onError);
+  return answer(status, failure, renderMs);
 }

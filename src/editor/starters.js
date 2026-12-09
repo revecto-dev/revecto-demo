@@ -2,7 +2,7 @@ import certificate from "../../document-templates/certificate.html?raw";
 import invoice from "../../document-templates/invoice.html?raw";
 import receipt from "../../document-templates/receipt.html?raw";
 import report from "../../document-templates/report.html?raw";
-import { renderRequest } from "../../worker/templates.js";
+import { renderRequest } from "../../worker/template-data.js";
 import { TEMPLATES, requestFields } from "../templates/forms.js";
 import { EXAMPLES } from "./examples.js";
 

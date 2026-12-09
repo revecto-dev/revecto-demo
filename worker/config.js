@@ -6,8 +6,6 @@ export const MAX_TOKENS = 64000;
 export const EFFORT = "medium";
 /** Model calls allowed in one /api/chat request, tool rounds included. */
 export const MAX_CALLS = 5;
-/** Bytes passed to one String.fromCharCode call while base64-encoding a PDF. */
-export const BASE64_CHUNK_BYTES = 32768;
 /** Revecto engine that renders the PDFs. */
 export const ENGINE = "forme";
 /** Longest renderer refusal text passed to the model. */

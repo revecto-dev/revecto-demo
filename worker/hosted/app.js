@@ -73,14 +73,6 @@ async function resolveChat(env) {
   return { env: resolved, limit };
 }
 
-async function readBody(request) {
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
-}
-
 function logUsage(usage, model, stopReason) {
   console.log("chat_usage", { model, stopReason, ...usage });
 }
@@ -90,7 +82,7 @@ async function handleHostedChat(request, sharedEnv, deps) {
   if (chat.missing) return unavailable(CHAT, chat.missing);
   const { env } = chat;
 
-  const body = await readBody(request);
+  const body = await request.json().catch(() => null);
   const messages = Array.isArray(body?.messages) ? body.messages : [];
   const message = messages.filter((m) => m?.role === "user").at(-1);
   if (!message) return json({ error: "Send a message." }, 400);
