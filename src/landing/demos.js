@@ -15,7 +15,7 @@ export const DEMOS = [
   {
     id: "templates",
     name: "Template gallery",
-    line: "Pick a template, fill in its form, create the PDF.",
+    line: "Fill in a template's form and create its PDF.",
     method: "POST",
     path: "/v1/render",
     href: "/templates/",

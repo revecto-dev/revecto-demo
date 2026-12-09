@@ -77,7 +77,7 @@ function Preview({ demo }) {
 }
 
 /**
- * The demo home: the pitch and the list of demos on the left, a large preview of the selected demo
+ * The demo home: the headline, actions and list of demos on the left, a large preview of the selected demo
  * on the right. The selection lives in `?demo=`; the arrow keys move it between the list items.
  */
 export function LandingPage() {
@@ -115,7 +115,7 @@ export function LandingPage() {
         <Plus className="left-full top-0 max-[959px]:hidden" />
         <div className="px-4 pt-10 sm:px-8 min-[960px]:border-e min-[960px]:pt-12">
           <h1 className="text-[1.625rem] font-medium tracking-[-0.03em] text-foreground sm:leading-[1.15]">
-            Try the API. Get the <em className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-iris italic">PDF</em>.
+            Revecto <em className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-iris italic">PDF</em> API demos
           </h1>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button size="lg" render={<a href={API_KEY_URL} />}>
