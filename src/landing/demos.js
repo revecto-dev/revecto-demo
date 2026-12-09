@@ -39,10 +39,3 @@ export function selectedDemo(search) {
   const id = new URLSearchParams(search).get("demo");
   return DEMOS.find((demo) => demo.id === id) ?? DEMOS[0];
 }
-
-/** The query string that selects `id`, keeping the other parameters. */
-export function searchFor(search, id) {
-  const params = new URLSearchParams(search);
-  params.set("demo", id);
-  return `?${params}`;
-}

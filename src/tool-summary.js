@@ -1,4 +1,5 @@
-function parseObject(content) {
+/** `content` parsed as a JSON object or array, or null when it is anything else. */
+export function parseObject(content) {
   try {
     const parsed = JSON.parse(content);
     return parsed !== null && typeof parsed === "object" ? parsed : null;

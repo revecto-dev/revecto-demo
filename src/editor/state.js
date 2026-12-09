@@ -51,7 +51,7 @@ export function parseData(text) {
     }
     return { ok: true, value };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "Invalid JSON." };
+    return { ok: false, message: error.message };
   }
 }
 

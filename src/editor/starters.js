@@ -50,11 +50,3 @@ export function starterFor(search) {
   const ids = [params.get("starter"), `template:${params.get("template")}`];
   return ids.map((id) => STARTERS.find((starter) => starter.id === id)).find(Boolean) ?? STARTERS[0];
 }
-
-/** `href` naming the starter `id` in `?starter=`, without a `?template=`. */
-export function starterSearch(href, id) {
-  const url = new URL(href);
-  url.searchParams.delete("template");
-  url.searchParams.set("starter", id);
-  return url.href;
-}

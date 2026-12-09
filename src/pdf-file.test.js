@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { download, viewerSrc } from "./pdf-file.js";
+import { savePdf, viewerSrc } from "./pdf-file.js";
 
 const OBJECT_URL = "blob:http://localhost/1234";
 
@@ -21,12 +21,12 @@ describe("viewerSrc", () => {
   });
 });
 
-describe("download", () => {
+describe("savePdf", () => {
   it("links the fragment-free object URL and revokes it later", () => {
     const link = { click: vi.fn() };
     vi.stubGlobal("document", { createElement: vi.fn(() => link) });
 
-    download("a.pdf", btoa("%PDF-1.7"));
+    savePdf("a.pdf", new TextEncoder().encode("%PDF-1.7"));
 
     expect(link.href).toBe(OBJECT_URL);
     expect(link.download).toBe("a.pdf");

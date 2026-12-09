@@ -18,9 +18,11 @@ import { DemoHeader } from "../demo-header.jsx";
 import { useLeaveGuard } from "../leave-guard.js";
 import { EXAMPLES } from "../links.js";
 import { PdfPages } from "../PdfPages.jsx";
-import { pdfBytes, saveBlob } from "../pdf-file.js";
+import { pdfBytes, savePdf } from "../pdf-file.js";
+import { replaceQuery } from "../query.js";
+import { fetchSample } from "../samples.js";
 import { verifiedFetch } from "../verified-fetch.js";
-import { STARTERS, starterFor, starterSearch } from "./starters.js";
+import { STARTERS, starterFor } from "./starters.js";
 import {
   choosePageSize,
   chooseStarter,
@@ -59,9 +61,10 @@ const engineLabel = (engine) => ENGINES.find(({ value }) => value === engine)?.l
 /** The sample PDF of a gallery-template starter, rendered by the API from the same HTML and data. */
 async function sampleOf(starter) {
   if (!starter?.id.startsWith("template:")) return null;
-  const response = await fetch(`/samples/${starter.name}.pdf`);
-  if (!response.ok) return null;
-  return { bytes: await response.arrayBuffer(), sample: true };
+  return fetchSample(starter.name).then(
+    (bytes) => ({ bytes, sample: true }),
+    () => null,
+  );
 }
 
 async function requestRender({ html, data, engine, options }) {
@@ -193,7 +196,7 @@ export function EditorPage() {
     latest.current = next;
     clearTimeout(renderTimer.current);
     showSample(starterById(id));
-    window.history.replaceState(null, "", starterSearch(window.location.href, id));
+    replaceQuery({ template: null, starter: id });
     if (!previous) return;
     const toastId = toastManager.add({
       title: "Your edits were replaced",
@@ -375,7 +378,7 @@ export function EditorPage() {
           zoom={zoom}
           onZoomChange={setZoom}
           stage="viewport"
-          onDownload={bytes ? () => saveBlob(fileName, new Blob([bytes], { type: "application/pdf" })) : undefined}
+          onDownload={bytes ? () => savePdf(fileName, bytes) : undefined}
         />
       </main>
       <ToastProvider />

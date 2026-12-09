@@ -5,7 +5,8 @@ import { HttpChip } from "@/components/ui/http-chip";
 import { cn } from "@/lib/utils";
 import { DemoHeader, ExampleLink } from "../demo-header.jsx";
 import { API_KEY_URL, DOCS_URL } from "../links.js";
-import { DEMOS, searchFor, selectedDemo } from "./demos.js";
+import { replaceQuery } from "../query.js";
+import { DEMOS, selectedDemo } from "./demos.js";
 
 const linkClass =
   "inline-flex h-6 items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
@@ -54,7 +55,7 @@ function Preview({ demo }) {
         </span>
       </div>
       <div className="relative aspect-[16/10] bg-background">
-        {DEMOS.filter(({ preview }) => preview).map(({ id, preview }) => (
+        {DEMOS.map(({ id, preview }) => (
           <img
             key={id}
             className={cn("absolute inset-0 size-full object-cover object-top", id !== demo.id && "hidden")}
@@ -65,12 +66,6 @@ function Preview({ demo }) {
             decoding="async"
           />
         ))}
-        {!demo.preview && (
-          <div className="bg-grid absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="text-base font-medium text-foreground">{demo.name}</p>
-            <p className="max-w-sm text-sm text-text-secondary">{demo.line}</p>
-          </div>
-        )}
       </div>
     </section>
   );
@@ -86,7 +81,7 @@ export function LandingPage() {
 
   const select = (demo) => {
     setSelected(demo);
-    window.history.replaceState(null, "", searchFor(window.location.search, demo.id) + window.location.hash);
+    replaceQuery({ demo: demo.id });
   };
 
   // Below 960px the preview sits under the list, so a click brings it into view; the arrow keys keep focus in the list.

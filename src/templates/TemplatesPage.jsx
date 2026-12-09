@@ -16,7 +16,9 @@ import { useLeaveGuard } from "../leave-guard.js";
 import { EXAMPLES } from "../links.js";
 import { PdfPages } from "../PdfPages.jsx";
 import { FirstPage } from "../PdfPreview.jsx";
-import { pdfBytes, saveBlob } from "../pdf-file.js";
+import { pdfBytes, savePdf } from "../pdf-file.js";
+import { replaceQuery } from "../query.js";
+import { fetchSample } from "../samples.js";
 import { verifiedFetch } from "../verified-fetch.js";
 import { apiCallCommand } from "./api-call.js";
 import { TEMPLATES, emptyRow, requestFields } from "./forms.js";
@@ -33,18 +35,10 @@ const templateFor = (search) => {
   return TEMPLATES.some((template) => template.id === id) ? id : TEMPLATES[0].id;
 };
 
-// One fetch per sample for the page's lifetime, shared by every viewer that shows it.
+// One fetch per sample for the page's lifetime, shared by the rail thumbnail and the viewer.
 const samples = new Map();
 const sampleBytes = (id) => {
-  if (!samples.has(id)) {
-    samples.set(
-      id,
-      fetch(`/samples/${id}.pdf`).then((response) => {
-        if (!response.ok) throw new Error(`/samples/${id}.pdf answered ${response.status}`);
-        return response.arrayBuffer();
-      }),
-    );
-  }
+  if (!samples.has(id)) samples.set(id, fetchSample(id));
   return samples.get(id);
 };
 
@@ -195,7 +189,7 @@ async function renderTemplate(template, values) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ template: template.id, fields: requestFields(template, values) }),
   });
-  const body = await response.json();
+  const body = await response.json().catch(() => null);
   if (!response.ok) return { error: typeof body?.error === "string" ? body.error : FALLBACK_ERROR };
   return { result: { ...body, template: template.id, bytes: pdfBytes(body.pdf_base64).buffer } };
 }
@@ -294,7 +288,7 @@ function ViewerPane({ template, result }) {
         pageCount={pageCount}
         zoom={zoom}
         onZoomChange={setZoom}
-        onDownload={bytes ? () => saveBlob(filename, new Blob([bytes], { type: "application/pdf" })) : undefined}
+        onDownload={bytes ? () => savePdf(filename, bytes) : undefined}
       >
         <span className={`${mono} hidden shrink-0 rounded-sm border px-2 py-0.5 whitespace-nowrap xl:inline`}>{template.page}</span>
       </PreviewToolbar>
@@ -316,6 +310,11 @@ function ViewerPane({ template, result }) {
   );
 }
 
+function SampleThumbnail({ id }) {
+  const sample = useSample(id);
+  return sample.error ? null : <FirstPage data={sample.bytes} width={56} fallback={null} />;
+}
+
 function RailTab({ template, vertical }) {
   return (
     <TabsTab
@@ -328,7 +327,7 @@ function RailTab({ template, vertical }) {
     >
       {vertical && (
         <span className="grid size-16 shrink-0 place-items-center rounded-md border bg-surface-2 [&_canvas]:h-auto [&_canvas]:max-h-14 [&_canvas]:w-auto [&_canvas]:max-w-14 [&_canvas]:bg-white [&_canvas]:shadow-sm">
-          <FirstPage url={`/samples/${template.id}.pdf`} width={56} fallback={null} />
+          <SampleThumbnail id={template.id} />
         </span>
       )}
       <span className="flex min-w-0 flex-col">
@@ -355,9 +354,7 @@ export function TemplatesPage() {
 
   const select = (id) => {
     setSelected(id);
-    const url = new URL(window.location.href);
-    url.searchParams.set("template", id);
-    window.history.replaceState(null, "", url);
+    replaceQuery({ template: id });
   };
 
   const setField = (id, name, update) =>
