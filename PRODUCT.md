@@ -12,7 +12,7 @@ Developers evaluating Revecto, an HTML-to-PDF API, who arrive from www.revecto.d
 
 ## Product Purpose
 
-demo.revecto.dev lets a visitor try Revecto without an account, in three hands-on demos:
+demo.revecto.dev lets a visitor try Revecto without an account, in three demos:
 
 - **Prompt to PDF:** an AI model writes a document from a prompt, and Revecto renders it.
 - **Template gallery:** fill in an invoice, receipt, certificate or report, and download the PDF.
@@ -46,7 +46,7 @@ One HTTPS call turns HTML into a PDF, rendered with Chromium or Forme. Templates
 ## Brand Commitments
 
 - **Name and logo:** the Revecto name and logo (`src/revecto-logo.svg`).
-- **Voice:** precise, technical, calm, like the revecto.dev site, docs and dashboard. Never salesy, never cute, no hype words.
+- **Voice:** precise and technical, like the revecto.dev site, docs and dashboard; no sales or hype words.
 - **Binding reference:** the demos belong to the same product as www.revecto.dev and app.revecto.dev. Those two surfaces and the dashboard's `@revecto/theme` tokens are the reference the owner made binding (2026-12-08).
 
 ## Evidence on Hand
@@ -57,7 +57,7 @@ One HTTPS call turns HTML into a PDF, rendered with Chromium or Forme. Templates
 
 ## Product Principles
 
-- **Show the real output:** every demo puts a real PDF from the real API in front of the visitor as early as possible.
-- **Same product, same look:** a visitor moving between revecto.dev, the demos and the dashboard should never wonder whether they changed products.
-- **Open by default:** every demo shows how it was made (the API call, the source) so a developer can copy it.
-- **Respect the limits:** interactions are designed around the per-minute and daily render limits, never against them.
+- **Real output:** every PDF shown comes from the API; the gallery, and the editor on a gallery template, open on a sample PDF the API rendered.
+- **Same design system:** the demos use the design system of www.revecto.dev and the dashboard.
+- **Source shown:** every demo names its API call and links to a runnable example; the gallery also shows the full request.
+- **Limits:** a render runs only on a visitor action, or in the editor 1.5 s after the last edit with Auto-render on; a 429 pauses Auto-render for a minute.

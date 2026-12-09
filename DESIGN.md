@@ -256,7 +256,7 @@ components:
 
 **Creative North Star: "The Proof Sheet"**
 
-The demos are the Revecto product held up to the light: the same dark indigo ground, hairline borders and iris accent as www.revecto.dev and app.revecto.dev, with every demo showing the real API call and the real PDF it produced. The system is the Revecto design system v4.0.2 (`src/theme.css`, `src/components/ui/`), taken as-is; this file records how the demo pages use it.
+The demos use the Revecto design system v4.0.2 (`src/theme.css`, `src/components/ui/`) unchanged: the same dark indigo ground, hairline borders and iris accent as www.revecto.dev and app.revecto.dev. This file records how the demo pages use it.
 
 Density is that of a developer tool: 14px UI text, 32px controls, 1px borders between flat panels, and mono labels for anything that names an API, a file or a page size. Expression is held to two places: the faint 48px grid behind workspaces, and one serif-italic word in the landing headline.
 
