@@ -2,7 +2,7 @@ import certificate from "../../document-templates/certificate.html?raw";
 import invoice from "../../document-templates/invoice.html?raw";
 import receipt from "../../document-templates/receipt.html?raw";
 import report from "../../document-templates/report.html?raw";
-import { renderRequest } from "../../worker/templates.js";
+import { renderRequest } from "../../worker/template-data.js";
 import { TEMPLATES, requestFields } from "../templates/forms.js";
 import { EXAMPLES } from "./examples.js";
 
@@ -49,12 +49,4 @@ export function starterFor(search) {
   const params = new URLSearchParams(search);
   const ids = [params.get("starter"), `template:${params.get("template")}`];
   return ids.map((id) => STARTERS.find((starter) => starter.id === id)).find(Boolean) ?? STARTERS[0];
-}
-
-/** `href` naming the starter `id` in `?starter=`, without a `?template=`. */
-export function starterSearch(href, id) {
-  const url = new URL(href);
-  url.searchParams.delete("template");
-  url.searchParams.set("starter", id);
-  return url.href;
 }

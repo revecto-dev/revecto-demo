@@ -12,12 +12,13 @@ import {
 } from "@openuidev/react-ui";
 import { openuiChatLibrary } from "@openuidev/react-ui/genui-lib";
 import { historyFormat } from "./history-format.js";
-import { download, pdfBlob, viewerSrc } from "./pdf-file.js";
+import { pdfBlob, pdfBytes, savePdf, viewerSrc } from "./pdf-file.js";
 import { PdfPreview } from "./PdfPreview.jsx";
+import { parseObject } from "./tool-summary.js";
 import { UserMessage } from "./UserMessage.jsx";
 import { verifiedFetch } from "./verified-fetch.js";
 import { DemoHeader } from "./demo-header.jsx";
-import { SOURCES } from "./links.js";
+import { EXAMPLES } from "./links.js";
 import logoUrl from "./revecto-logo.svg";
 
 const llm = fetchLLM({
@@ -45,20 +46,10 @@ const starters = [
   },
 ];
 
-function parseResponse(response) {
-  if (typeof response !== "string") return null;
-  try {
-    const parsed = JSON.parse(response);
-    return parsed !== null && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
 function PdfFrame({ filename, pdfBase64 }) {
   const [url, setUrl] = useState(null);
   useEffect(() => {
-    const objectUrl = URL.createObjectURL(pdfBlob(pdfBase64));
+    const objectUrl = URL.createObjectURL(pdfBlob(pdfBytes(pdfBase64)));
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [pdfBase64]);
@@ -80,7 +71,7 @@ const renderPdfArtifact = defineArtifactRenderer({
   toolName: "render_pdf",
   parser({ args, response }, { isStreaming }) {
     const input = typeof args === "string" ? partialJSONParse(args) : args;
-    const result = parseResponse(response);
+    const result = parseObject(response);
     const filename =
       (typeof result?.filename === "string" && result.filename) ||
       (typeof input?.filename === "string" && input.filename) ||
@@ -115,7 +106,7 @@ const renderPdfArtifact = defineArtifactRenderer({
   actual: ({ filename, pdfBase64 }) =>
     pdfBase64 && (
       <div className="pdf-viewer">
-        <button type="button" className="pdf-download" onClick={() => download(filename, pdfBase64)}>
+        <button type="button" className="pdf-download" onClick={() => savePdf(filename, pdfBytes(pdfBase64))}>
           Download
         </button>
         <PdfFrame filename={filename} pdfBase64={pdfBase64} />
@@ -168,7 +159,7 @@ const theme = {
 export default function App() {
   return (
     <div className="flex h-dvh flex-col">
-      <DemoHeader page="Prompt to PDF" sources={SOURCES.chat} />
+      <DemoHeader page="Prompt to PDF" example={EXAMPLES.chat} />
       <div className="demo-chat relative min-h-0 flex-1">
         <AgentInterface
           llm={llm}

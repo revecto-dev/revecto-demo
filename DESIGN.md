@@ -256,7 +256,7 @@ components:
 
 **Creative North Star: "The Proof Sheet"**
 
-The demos are the Revecto product held up to the light: the same dark indigo ground, hairline borders and iris accent as www.revecto.dev and app.revecto.dev, with every demo showing the real API call and the real PDF it produced. The system is the Revecto design system v4.0.2 (`src/theme.css`, `src/components/ui/`), taken as-is; this file records how the demo pages use it.
+The demos use the Revecto design system v4.0.2 (`src/theme.css`, `src/components/ui/`) unchanged: the same dark indigo ground, hairline borders and iris accent as www.revecto.dev and app.revecto.dev. This file records how the demo pages use it.
 
 Density is that of a developer tool: 14px UI text, 32px controls, 1px borders between flat panels, and mono labels for anything that names an API, a file or a page size. Expression is held to two places: the faint 48px grid behind workspaces, and one serif-italic word in the landing headline.
 
@@ -288,7 +288,7 @@ A near-black indigo neutral scale with a single iris accent; status hues appear 
 - **Hairline Strong** (`hairline-strong`): `--input` and `--border-strong`; input and outline-button borders, the landing preview frame border, the frame's plus marks and the header's "/" separator.
 - **Ink** (`ink`): `--foreground`, primary text; also the logo's front sheet (`fill-ink`).
 - **Ink Hover** (`ink-hover`): `--ink-hover`.
-- **Text Secondary** (`text-secondary`): `--text-secondary` and `--muted-foreground`; descriptions, mono labels, status lines and source links.
+- **Text Secondary** (`text-secondary`): `--text-secondary` and `--muted-foreground`; descriptions, mono labels, status lines and example links.
 - **Text Tertiary** (`text-tertiary`): `--text-tertiary`.
 - Translucent steps are mixed from these tokens, not added: the grid lines are `--foreground` at 3%, text selection `--foreground` at 16%, the scrollbar thumb `--foreground` at 22% (38% on hover), and the inputs' dark fill `--input` at 32% (64% on outline-button hover).
 
@@ -334,8 +334,7 @@ All three are `@fontsource-variable` packages imported in `src/theme.css`. On th
 - **Title** (600, 16px/24px): the gallery form's template name.
 - **List title** (600, 15px, -0.01em): demo names in the landing list.
 - **Panel title** (600, 14px/20px): the landing preview's demo name, the editor panel title, the header's "demos" wordmark.
-- **Body** (400, 16px/24px): the landing intro, in text-secondary.
-- **Body small** (400, 14px/20px): descriptions, source links, alerts, toasts, the page name in the header (500).
+- **Body small** (400, 14px/20px): descriptions, example links, alerts, toasts, the page name in the header (500).
 - **Label** (500, 14px/16px from `sm`, 16px/18px below): field labels, buttons (14px from `sm`, 16px below), tabs.
 - **Mono label** (JetBrains Mono, 400, 12px/16px, text-secondary): API calls, status lines, the gallery's field labels and column headers (500), the "Templates" rail label, page-size chips, the page indicator.
 - **Code** (JetBrains Mono, 13px): the code editor; the gallery's "Show the API call" block uses 12px.
@@ -356,7 +355,7 @@ Numbers that change in place (page indicator, zoom, numeric inputs) use `tabular
 
 - **Spacing:** Tailwind's 4px step (`--spacing: 0.25rem`). Panels pad 16px or 24px (the header and editor switch from 16px to 24px at `lg`; the gallery form pads 24px); controls sit 8px apart; form fields 16px apart. Button and input inner padding is the step minus the 1px border (11px for default controls).
 - **Breakpoints:** Tailwind's `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px. The `useMediaQuery` hook (`src/hooks/use-media-query.ts`) names 800px `md` and adds `2xl` 1536px, `3xl` 1600px, `4xl` 2000px. The landing splits at 960px.
-- **Header:** full width, 56px tall from `lg` (`lg:h-14`), border below; below `lg` the page name and source links wrap to a second row.
+- **Header:** full width, 56px tall from `lg` (`lg:h-14`), border below; below `lg` the page name and its example link wrap to a second row.
 - **Landing:** a 1248px frame with side borders from 960px: a 420px list column and a fluid preview column, with plus marks on the top frame-line intersections. Rows inset 29px from `sm` so text aligns with the 32px column edge past the 3px selection bar. Below 960px the preview stacks under the list.
 - **Gallery:** three panes from `lg`: a 240px template rail (`lg:w-60`), the form (`minmax(360px, min(520px, 50%))`) and the PDF viewer. From `md` to `lg` the rail becomes horizontal tabs above form and viewer (5fr / 4fr). Below `md` the panes stack and the viewer takes 70vh. Line items are a table from a 26rem container width, stacked cards below; the field grid goes to two columns from the `@md` container width.
 - **Editor:** full viewport height (min 560px): a toolbar row, then a resizable split of code (HTML or JSON tab) and preview on a grid ground, 16px padding (24px from `lg`).
@@ -388,7 +387,7 @@ Gently rounded rectangles. Controls and cards use 8px (`--radius-lg`, `--radius-
 - **Shape:** 8px radius, 1px border, 500 weight; 32px tall from `sm`, 36px below (`size="sm"` 28px/32px, `size="lg"` 36px/40px). Touch pointers get a 44px hit area.
 - **Primary:** iris fill, ink-on-iris text, a 24% iris glow. Hover and pressed: iris at 90%.
 - **Outline:** hairline-strong border, input-tinted fill (32%, 64% on hover), ink text. Used for "Read the docs" and the header's "Get an API key" on demo pages.
-- **Ghost:** no border or fill; raised fill on hover. Header nav ("All demos", "Docs", "Source") and "Add row".
+- **Ghost:** no border or fill; raised fill on hover. Header nav ("All demos", "Docs", "Examples") and "Add row".
 - **Focus:** a 2px iris ring with a 1px offset on the ground color.
 - **Loading:** the label turns transparent and a spinner sits in its place.
 
@@ -411,7 +410,7 @@ Gently rounded rectangles. Controls and cards use 8px (`--radius-lg`, `--radius-
 - **Focus:** a focused tab panel shows a 2px inset iris outline.
 
 ### Cards / Containers
-- **Landing preview frame:** panel, hairline-strong border, 10px radius, the preview lift; a ground header row (name, API call, Open demo, sources) over a 16:10 page capture.
+- **Landing preview frame:** panel, hairline-strong border, 10px radius, the preview lift; a ground header row (name, API call, Open demo, example link) over a 16:10 page capture.
 - **Landing demo row:** a list item with a hairline below and a 3px left bar, iris and panel-filled when selected, panel at 60% on hover.
 - **Gallery form:** a panel pane with header, scrolling body and footer separated by hairlines.
 - **Alert:** 10px radius, 1px tinted border (32%) on a 4% tint, 14px text.
@@ -419,8 +418,8 @@ Gently rounded rectangles. Controls and cards use 8px (`--radius-lg`, `--radius-
 - **Toast:** panel, 8px radius, popover shadow, stacked; error toasts shake 3px, success toasts pulse (no motion under reduced motion). The editor uses them for render failures and Undo.
 
 ### Navigation
-- **Demo header:** the Revecto logo (22px mark, "demos" in 14px semibold) linking to `/`; on demo pages a "/" separator, the page name and its source links; on the right the nav. Text links are 24px tall, ink, underline on hover.
-- **Source links:** a GitHub icon, "Source:" and one link per file, separated by "·", in 14px text-secondary.
+- **Demo header:** the Revecto logo (22px mark, "demos" in 14px semibold) linking to `/`; on demo pages a "/" separator, the page name and its example link; on the right the nav. Text links are 24px tall, ink, underline on hover.
+- **Example link:** a GitHub icon, "Example:" and the stack as one link, in 14px text-secondary.
 
 ### PDF viewer (signature)
 The design system's PreviewToolbar over a PDF stage: file name, page indicator (mono, tabular), zoom and Download; the editor adds a page-size select, the gallery a page-size chip. In the editor the toolbar is 40px tall on a raised stage; in the gallery it is 48px over the grid ground. Pages render through pdf.js as white sheets.

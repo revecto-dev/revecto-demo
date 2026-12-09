@@ -1,12 +1,16 @@
 # revecto-demo
 
-Revecto demos, listed on a landing page at `/`. The chat at `/openui-chat/` turns AI output into PDFs with Revecto: ask a question and the model answers with OpenUI generative UI; ask for a PDF and it calls its `render_pdf` tool, and the chat shows the file with a first-page preview. The template gallery at `/templates/` renders a saved Revecto template with the fields you enter. The template editor at `/editor/` renders a template's HTML filled with your JSON data, with the engine you pick; `/playground/` redirects to it. Nothing is stored on the server.
+The Revecto demos, listed on a landing page at `/`. Runnable examples of each demo are in [revecto-dev/revecto-examples](https://github.com/revecto-dev/revecto-examples).
 
-Each demo's API call is in one file:
+- Prompt to PDF, at `/openui-chat/`: the model answers with OpenUI generative UI; asked for a PDF, it calls its `render_pdf` tool and the chat shows the file with a first-page preview.
+- Template gallery, at `/templates/`: renders a saved Revecto template with the fields you enter.
+- Template editor, at `/editor/`: renders a template's HTML filled with your JSON data, with the engine you pick; `/playground/` redirects to it.
 
-- Prompt to PDF: `worker/render-pdf.js` calls `POST /v1/convert` with the HTML the model wrote.
-- Template gallery: `worker/templates.js` calls `POST /v1/render` with a saved template's id and the form's data.
-- Template editor: `worker/playground.js` fills the HTML with the data (`worker/interpolate.js`) and calls `POST /v1/convert`.
+The Worker stores no prompts, HTML or PDFs. Each demo builds its API call in one file, and `worker/revecto.js` sends it:
+
+- Prompt to PDF: `worker/render-pdf.js`, `POST /v1/convert` with the HTML the model wrote.
+- Template gallery: `worker/template-data.js`, `POST /v1/render` with a saved template's id and the form's data.
+- Template editor: `worker/playground.js`, `POST /v1/convert` with the HTML filled with the data (`worker/interpolate.js`).
 
 ## Run it
 
@@ -24,7 +28,8 @@ You need Node `^20.19.0 || >=22.12.0`, an Anthropic API key and a Revecto API ke
 - `worker/chat.js`: the tool loop, streamed to the browser as AG-UI events.
 - `worker/render-pdf.js`: the Revecto call behind the `render_pdf` tool.
 - `worker/providers/`: one adapter per model provider.
-- `worker/templates.js`: the template gallery's validation and Revecto call.
+- `worker/revecto.js`: the Revecto call the three demos share.
+- `worker/templates.js`: the template gallery's route; `worker/template-data.js`: its field validation and `data` builders.
 - `document-templates/`: the gallery's template sources.
 - `src/templates/`: the gallery page.
 - `worker/playground.js`: the template editor's validation, Mustache fill and Revecto call.

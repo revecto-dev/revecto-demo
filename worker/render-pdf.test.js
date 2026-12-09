@@ -1,22 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderPdf, toBase64 } from "./render-pdf.js";
+import { renderPdf } from "./render-pdf.js";
 
 const env = { REVECTO_API_URL: "http://revecto.test", REVECTO_API_KEY: "test-key" };
 const html = "<!doctype html><html><body>hi</body></html>";
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("toBase64", () => {
-  it("round-trips a 100,000-byte buffer", () => {
-    const bytes = new Uint8Array(100_000);
-    for (let i = 0; i < bytes.length; i += 1) bytes[i] = (i * 31 + 7) % 256;
-
-    const decoded = Uint8Array.from(atob(toBase64(bytes)), (c) => c.charCodeAt(0));
-
-    expect(decoded).toEqual(bytes);
-  });
 });
 
 describe("renderPdf", () => {

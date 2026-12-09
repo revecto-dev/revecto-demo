@@ -40,14 +40,16 @@ afterEach(() => {
 });
 
 describe("TemplatesPage", () => {
-  it("lists each template in the rail with its sample's first page", () => {
+  it("lists each template in the rail with its sample's first page", async () => {
     render(<TemplatesPage />);
 
     for (const { name } of TEMPLATES) {
       expect(screen.getByRole("tab", { name: new RegExp(name) }).querySelector("[data-testid='first-page']")).not.toBeNull();
     }
-    expect(rendered.firstPage.slice(0, TEMPLATES.length)).toEqual(
-      TEMPLATES.map(({ id }) => ({ url: `/samples/${id}.pdf`, width: 56, fallback: null })),
+    await waitFor(() =>
+      expect(rendered.firstPage.slice(-TEMPLATES.length)).toEqual(
+        TEMPLATES.map(() => ({ data: SAMPLE, width: 56, fallback: null })),
+      ),
     );
   });
 

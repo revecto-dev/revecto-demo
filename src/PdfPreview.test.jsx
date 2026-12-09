@@ -1,36 +1,48 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { openPdf } from "./pdf-document.js";
 import { FirstPage } from "./PdfPreview.jsx";
 
 vi.mock("./pdf-document.js", () => ({ openPdf: vi.fn() }));
 
-const fetchMock = vi.fn();
-
-beforeEach(() => {
-  fetchMock.mockReset();
-  fetchMock.mockResolvedValue({ ok: false, status: 404 });
-  vi.stubGlobal("fetch", fetchMock);
-});
+const DATA = new Uint8Array([37, 80, 68, 70]).buffer;
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
+  openPdf.mockReset();
 });
 
-describe("FirstPage from a URL", () => {
-  it("shows nothing when the file is missing and the fallback is null", async () => {
-    const { container } = render(<FirstPage url="/samples/invoice.pdf" fallback={null} />);
+const unreadable = () => openPdf.mockReturnValue({ promise: Promise.reject(new Error("Invalid PDF structure.")), destroy: vi.fn() });
 
-    await waitFor(() => expect(container.querySelector("canvas")).toBeNull());
-    expect(fetchMock).toHaveBeenCalledWith("/samples/invoice.pdf");
-    expect(container.textContent).toBe("");
+describe("FirstPage", () => {
+  it("shows a blank canvas and opens nothing until the bytes arrive", () => {
+    const { container } = render(<FirstPage />);
+
+    expect(container.querySelector("canvas")).not.toBeNull();
     expect(openPdf).not.toHaveBeenCalled();
   });
 
-  it("shows the default fallback when the file is missing", async () => {
-    const { container } = render(<FirstPage url="/samples/invoice.pdf" />);
+  it("opens a copy of the bytes", () => {
+    unreadable();
+    render(<FirstPage data={DATA} fallback={null} />);
+
+    const [bytes] = openPdf.mock.calls[0];
+    expect(bytes).toEqual(new Uint8Array(DATA));
+    expect(bytes.buffer).not.toBe(DATA);
+  });
+
+  it("shows nothing when the PDF cannot be read and the fallback is null", async () => {
+    unreadable();
+    const { container } = render(<FirstPage data={DATA} fallback={null} />);
+
+    await waitFor(() => expect(container.querySelector("canvas")).toBeNull());
+    expect(container.textContent).toBe("");
+  });
+
+  it("shows the default fallback when the PDF cannot be read", async () => {
+    unreadable();
+    const { container } = render(<FirstPage data={DATA} />);
 
     await screen.findByText("Preview unavailable");
     expect(container.querySelector("canvas")).toBeNull();

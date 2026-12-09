@@ -3,9 +3,10 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HttpChip } from "@/components/ui/http-chip";
 import { cn } from "@/lib/utils";
-import { DemoHeader, SourceLinks } from "../demo-header.jsx";
+import { DemoHeader, ExampleLink } from "../demo-header.jsx";
 import { API_KEY_URL, DOCS_URL } from "../links.js";
-import { DEMOS, searchFor, selectedDemo } from "./demos.js";
+import { replaceQuery } from "../query.js";
+import { DEMOS, selectedDemo } from "./demos.js";
 
 const linkClass =
   "inline-flex h-6 items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
@@ -50,11 +51,11 @@ function Preview({ demo }) {
         <ApiCall demo={demo} />
         <span className="ms-auto flex flex-wrap items-center gap-x-4">
           <OpenLink demo={demo} />
-          <SourceLinks sources={demo.sources} name={demo.name} />
+          <ExampleLink example={demo.example} name={demo.name} />
         </span>
       </div>
       <div className="relative aspect-[16/10] bg-background">
-        {DEMOS.filter(({ preview }) => preview).map(({ id, preview }) => (
+        {DEMOS.map(({ id, preview }) => (
           <img
             key={id}
             className={cn("absolute inset-0 size-full object-cover object-top", id !== demo.id && "hidden")}
@@ -65,19 +66,13 @@ function Preview({ demo }) {
             decoding="async"
           />
         ))}
-        {!demo.preview && (
-          <div className="bg-grid absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="text-base font-medium text-foreground">{demo.name}</p>
-            <p className="max-w-sm text-sm text-text-secondary">{demo.line}</p>
-          </div>
-        )}
       </div>
     </section>
   );
 }
 
 /**
- * The demo home: the pitch and the list of demos on the left, a large preview of the selected demo
+ * The demo home: the headline, actions and list of demos on the left, a large preview of the selected demo
  * on the right. The selection lives in `?demo=`; the arrow keys move it between the list items.
  */
 export function LandingPage() {
@@ -86,7 +81,7 @@ export function LandingPage() {
 
   const select = (demo) => {
     setSelected(demo);
-    window.history.replaceState(null, "", searchFor(window.location.search, demo.id) + window.location.hash);
+    replaceQuery({ demo: demo.id });
   };
 
   // Below 960px the preview sits under the list, so a click brings it into view; the arrow keys keep focus in the list.
@@ -115,11 +110,8 @@ export function LandingPage() {
         <Plus className="left-full top-0 max-[959px]:hidden" />
         <div className="px-4 pt-10 sm:px-8 min-[960px]:border-e min-[960px]:pt-12">
           <h1 className="text-[1.625rem] font-medium tracking-[-0.03em] text-foreground sm:leading-[1.15]">
-            Try the API. Get the <em className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-iris italic">PDF</em>.
+            Revecto <em className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-iris italic">PDF</em> API demos
           </h1>
-          <p className="mt-3 max-w-[34ch] text-base text-text-secondary">
-            Three demos that call the real Revecto API. No account needed, and each one links to its source.
-          </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button size="lg" render={<a href={API_KEY_URL} />}>
               Get an API key
@@ -159,7 +151,7 @@ export function LandingPage() {
                       <ApiCall demo={demo} />
                       <OpenLink demo={demo} />
                     </div>
-                    <SourceLinks sources={demo.sources} name={demo.name} />
+                    <ExampleLink example={demo.example} name={demo.name} />
                   </div>
                 </li>
               );

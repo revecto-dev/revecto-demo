@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMOS, searchFor, selectedDemo } from "./demos.js";
+import { DEMOS, selectedDemo } from "./demos.js";
 
 describe("selectedDemo", () => {
   it.each([
@@ -13,13 +13,6 @@ describe("selectedDemo", () => {
   it.each([[""], ["?demo="], ["?demo=playground"], ["?other=1"]])("falls back to Prompt to PDF for %j", (search) => {
     expect(selectedDemo(search)).toBe(DEMOS[0]);
     expect(DEMOS[0].name).toBe("Prompt to PDF");
-  });
-});
-
-describe("searchFor", () => {
-  it("sets demo and keeps the other parameters", () => {
-    expect(searchFor("?utm_source=x&demo=chat", "editor")).toBe("?utm_source=x&demo=editor");
-    expect(searchFor("", "templates")).toBe("?demo=templates");
   });
 });
 

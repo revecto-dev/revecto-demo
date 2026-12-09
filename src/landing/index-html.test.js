@@ -8,7 +8,7 @@ const root = page("index.html").match(/<div id="root">([\s\S]*?)<\/div>/)[1];
 
 describe("index.html", () => {
   it("carries the landing's headline, actions and demo links before the script runs", () => {
-    expect(root).toContain("<h1>Try the API. Get the PDF.</h1>");
+    expect(root).toContain("<h1>Revecto PDF API demos</h1>");
     expect(root).toContain(`<a href="${API_KEY_URL}">Get an API key</a>`);
     expect(root).toContain(`<a href="${DOCS_URL}">Read the docs</a>`);
     for (const demo of DEMOS) {
