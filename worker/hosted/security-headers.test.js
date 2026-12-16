@@ -42,19 +42,18 @@ describe("withSecurityHeaders", () => {
 });
 
 describe("public/_headers", () => {
-  it("holds one rule, /*, with the same headers and values as the constant", () => {
-    const lines = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8")
-      .split("\n")
-      .filter((line) => line.trim() !== "");
-    const [path, ...headerLines] = lines;
-    const headers = Object.fromEntries(
-      headerLines.map((line) => {
+  it("gives the /* rule the same headers and values as the constant", () => {
+    const rules = new Map();
+    let path = null;
+    for (const line of readFileSync(new URL("../../public/_headers", import.meta.url), "utf8").split("\n")) {
+      if (line.trim() === "") continue;
+      if (/^\s/.test(line)) {
         const at = line.indexOf(":");
-        return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
-      }),
-    );
+        rules.get(path)[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+      } else rules.set((path = line.trim()), {});
+    }
 
-    expect(path).toBe("/*");
-    expect(headers).toEqual(SECURITY_HEADERS);
+    expect(rules.has("/*")).toBe(true);
+    expect(rules.get("/*")).toEqual(SECURITY_HEADERS);
   });
 });

@@ -2,3 +2,6 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src https://challenges.cloudflare.com blob:; connect-src 'self'; object-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+
+/
+  Link: <https://www.revecto.dev/.well-known/api-catalog>; rel="api-catalog", <https://docs.revecto.dev/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", <https://docs.revecto.dev/>; rel="service-doc"
