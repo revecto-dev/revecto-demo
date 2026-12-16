@@ -4,6 +4,7 @@ import { createProviderFromEnv, requiredKeys } from "../providers/index.js";
 import { handlePlayground } from "../playground.js";
 import { handleTemplates } from "../templates.js";
 import { DAILY_LIMIT_VARS, guard } from "./guard.js";
+import { PAGE_PATHS, servePage } from "./markdown.js";
 import { isPastedHtml } from "./pasted-html.js";
 import { isDocumentRequest } from "./pre-check.js";
 import { withSecurityHeaders } from "./security-headers.js";
@@ -162,10 +163,16 @@ const handleHostedPlayground = (request, sharedEnv, deps) =>
   );
 
 async function route(request, env, deps) {
+  const { pathname } = new URL(request.url);
+  // The pages come before the shared settings: they need none of them and read no secret.
+  if ((request.method === "GET" || request.method === "HEAD") && PAGE_PATHS.includes(pathname)) {
+    if (!env.ASSETS) return json({ error: "not found" }, 404);
+    return servePage(request, env.ASSETS);
+  }
+
   const shared = await resolveShared(env);
   if (shared.missing) return unavailable("shared", shared.missing);
 
-  const { pathname } = new URL(request.url);
   if (pathname === "/api/config") {
     if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
     return json({ turnstileSiteKey: shared.env.TURNSTILE_SITE_KEY }, 200);
@@ -186,11 +193,12 @@ async function route(request, env, deps) {
 }
 
 /**
- * The public deployment's request handler: `GET /api/config`, the chat at
- * `POST /openui-chat/api/chat`, the template gallery at `POST /templates/api/render` and the HTML
- * playground at `POST /playground/api/render`, behind a bot check, a rate limit, a daily budget per
- * demo, and for the chat a pre-check and the PDF-only rule. A missing shared setting gives 503 on every route; a missing demo
- * setting gives 503 on that demo's route only. Every response it returns carries the security headers.
+ * The public deployment's request handler: the four pages as HTML or Markdown, `GET /api/config`,
+ * the chat at `POST /openui-chat/api/chat`, the template gallery at `POST /templates/api/render`
+ * and the HTML playground at `POST /playground/api/render`, behind a bot check, a rate limit, a
+ * daily budget per demo, and for the chat a pre-check and the PDF-only rule. A missing shared
+ * setting gives 503 on every route but the pages; a missing demo setting gives 503 on that demo's
+ * route only. Every response it returns carries the security headers.
  */
 export async function handleHosted(request, env, deps = {}) {
   return withSecurityHeaders(await route(request, env, deps));
