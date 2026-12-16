@@ -1,0 +1,41 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Revecto",
+    "identifier": "did:web:demo.revecto.dev"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:demo.revecto.dev:api:revecto",
+      "displayName": "Revecto API",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://docs.revecto.dev/openapi.json",
+      "representativeQueries": [
+        "convert HTML to PDF over an HTTP API",
+        "render a PDF from a template and JSON data",
+        "generate an invoice PDF from HTML"
+      ]
+    },
+    {
+      "identifier": "urn:air:demo.revecto.dev:skill:revecto",
+      "displayName": "Revecto agent skill",
+      "type": "application/agent-skills+json",
+      "url": "https://demo.revecto.dev/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "how do I generate a PDF from HTML with an API key",
+        "which endpoint renders a template to PDF"
+      ]
+    },
+    {
+      "identifier": "urn:air:demo.revecto.dev:docs:revecto",
+      "displayName": "Revecto documentation",
+      "type": "text/plain",
+      "url": "https://docs.revecto.dev/llms.txt",
+      "representativeQueries": [
+        "Revecto API authentication",
+        "Revecto plans and rate limits",
+        "Revecto template syntax"
+      ]
+    }
+  ]
+}

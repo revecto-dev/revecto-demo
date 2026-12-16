@@ -758,3 +758,70 @@ describe("security headers", () => {
     expectSecured(response);
   });
 });
+
+describe("pages", () => {
+  const PAGE_PATHS = ["/", "/openui-chat/", "/templates/", "/editor/"];
+  const SHARED = ["BUDGET", "RATE_LIMITER", "REVECTO_API_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_HOSTNAME", "TURNSTILE_SECRET"];
+
+  /** A fake `ASSETS` binding: each page path gives its HTML and `<path>index.md` its Markdown. */
+  const fakeAssets = () => ({
+    fetch: vi.fn(async (request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname.endsWith("/index.md")) return new Response(`# ${pathname}\n`, { headers: { "Content-Type": "text/markdown" } });
+      return new Response(`<p>${pathname}</p>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }),
+  });
+
+  const withAssets = (env = {}) => setup({ env: { ASSETS: fakeAssets(), ...env } });
+  const page = (fakes, path, accept) => send(fakes, path, accept ? { headers: { Accept: accept } } : undefined);
+
+  it("negotiates GET / and sets the security headers", async () => {
+    const fakes = withAssets();
+
+    const markdown = await page(fakes, "/", "text/markdown");
+    const html = await page(fakes, "/");
+
+    expect(markdown.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(await markdown.text()).toBe("# /index.md\n");
+    expect(html.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    expect(await html.text()).toBe("<p>/</p>");
+    for (const response of [markdown, html]) {
+      expect(response.headers.get("Vary")).toContain("Accept");
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(response.headers.get(name)).toBe(value);
+    }
+    expectNothingCalled(fakes);
+  });
+
+  it.each(SHARED)("serves the pages without the shared %s", async (name) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fakes = withAssets({ [name]: undefined });
+
+    for (const path of PAGE_PATHS) {
+      const response = await page(fakes, path);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe(`<p>${path}</p>`);
+    }
+    const markdown = await page(fakes, "/", "text/markdown");
+    expect(markdown.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("never reads the Turnstile secret for a page", async () => {
+    const secret = { get: vi.fn(async () => "turnstile-secret") };
+    const fakes = withAssets({ TURNSTILE_SECRET: secret });
+
+    for (const path of PAGE_PATHS) expect((await page(fakes, path)).status).toBe(200);
+    expect(secret.get).not.toHaveBeenCalled();
+  });
+
+  it("answers an unknown path with the 404 JSON", async () => {
+    const fakes = withAssets();
+
+    await expectJson(await page(fakes, "/other/"), 404, { error: "not found" });
+    expect(fakes.env.ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(PAGE_PATHS)("answers %s with the 404 JSON without ASSETS", async (path) => {
+    await expectJson(await page(setup(), path), 404, { error: "not found" });
+  });
+});

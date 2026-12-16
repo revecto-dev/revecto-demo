@@ -5,8 +5,18 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/openui-chat/api/*", "/templates/api/*", "/playground/api/*"]
+    "run_worker_first": [
+      "/api/*",
+      "/openui-chat/api/*",
+      "/templates/api/*",
+      "/playground/api/*",
+      "/",
+      "/openui-chat/",
+      "/templates/",
+      "/editor/"
+    ]
   },
   "exports": {
     "DailyBudget": { "type": "durable-object", "storage": "sqlite" }

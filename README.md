@@ -45,7 +45,7 @@ The tool-call row is hidden. To see each call's arguments and result while debug
 
 `worker/hosted/` holds rate limits and bot checks for a public deployment. You can delete it, with `wrangler.hosted.jsonc`, the `:hosted` scripts, the `build:hosted` step in `.github/workflows/ci.yaml` and `@sentry/cloudflare`.
 
-`public/robots.txt` and `public/sitemap.xml` name demo.revecto.dev, and the `Link` header in `public/_headers` points to the Revecto API. Change them to your own host, or delete them, before you deploy.
+`public/robots.txt`, `public/sitemap.xml` and the files in `public/.well-known/` name demo.revecto.dev, and the `Link` header in `public/_headers` points to the Revecto API. Change them to your own host, or delete them, before you deploy.
 
 ## Switching model
 

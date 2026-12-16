@@ -4,4 +4,10 @@
   X-Frame-Options: DENY
 
 /
-  Link: <https://www.revecto.dev/.well-known/api-catalog>; rel="api-catalog", <https://docs.revecto.dev/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", <https://docs.revecto.dev/>; rel="service-doc"
+  Link: </.well-known/api-catalog>; rel="api-catalog", <https://docs.revecto.dev/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", <https://docs.revecto.dev/>; rel="service-doc", </index.md>; rel="alternate"; type="text/markdown"
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+
+/.well-known/ai-catalog.json
+  Access-Control-Allow-Origin: *

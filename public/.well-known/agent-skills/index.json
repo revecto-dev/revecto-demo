@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "revecto",
+      "type": "skill-md",
+      "description": "Convert HTML to PDF, or render a saved template with JSON data to PDF, through the Revecto HTTP API.",
+      "url": "https://demo.revecto.dev/.well-known/agent-skills/revecto/SKILL.md",
+      "digest": "sha256:0995a8000e57ad43ed88d8dcf84ea3217dc92fdcf63d32929e91ae3ad554574a"
+    }
+  ]
+}

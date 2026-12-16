@@ -1,0 +1,67 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://api.eu.revecto.dev",
+      "service-desc": [
+        {
+          "href": "https://docs.revecto.dev/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.revecto.dev/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://api.eu.revecto.dev/health",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://api.us.revecto.dev",
+      "service-desc": [
+        {
+          "href": "https://docs.revecto.dev/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.revecto.dev/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://api.us.revecto.dev/health",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://api.apac.revecto.dev",
+      "service-desc": [
+        {
+          "href": "https://docs.revecto.dev/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.revecto.dev/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://api.apac.revecto.dev/health",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}
