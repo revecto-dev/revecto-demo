@@ -7,6 +7,6 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     environment: "node",
-    include: ["worker/**/*.test.js", "src/**/*.test.js", "src/**/*.test.jsx"],
+    include: ["worker/**/*.test.js", "src/**/*.test.js", "src/**/*.test.jsx", "test/**/*.test.js"],
   },
 });
