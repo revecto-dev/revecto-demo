@@ -5,19 +5,18 @@ const TOO_LARGE_CODES = new Set(["render_deadline_exceeded", "engine_limit_excee
 
 /**
  * POSTs `body` as JSON to Revecto's `path` with `env.REVECTO_API_KEY`. Gives the response, the PDF
- * as a Buffer on a 200 (null otherwise) and the X-Render-Time-Ms header as a number (null when
- * absent or not a number). Throws when Revecto cannot be reached.
+ * as a Buffer on a 200 (null otherwise) and the milliseconds from sending the request to the end of
+ * the PDF body (null without a PDF). `now` reads the clock. Throws when Revecto cannot be reached.
  */
-export async function postRevecto(env, path, body, doFetch = fetch) {
+export async function postRevecto(env, path, body, doFetch = fetch, now = Date.now) {
+  const startedAt = now();
   const response = await doFetch(`${env.REVECTO_API_URL}${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.REVECTO_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   const pdf = response.status === 200 ? Buffer.from(await response.arrayBuffer()) : null;
-  const header = response.headers.get("X-Render-Time-Ms");
-  const ms = header?.trim() ? Number(header) : NaN;
-  return { response, pdf, renderMs: Number.isFinite(ms) ? ms : null };
+  return { response, pdf, renderMs: pdf ? now() - startedAt : null };
 }
 
 /**
