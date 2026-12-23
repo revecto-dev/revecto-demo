@@ -6,12 +6,12 @@ const env = { REVECTO_API_URL: "http://revecto.test", REVECTO_API_KEY: "test-key
 const HTML = "<p>Hello</p>";
 const RECEIPT_OPTIONS = { paper_size: "A5", tagged: false };
 
-const pdf = (headers = { "X-Render-Time-Ms": "312" }) => new Response("%PDF-1.7", { status: 200, headers });
+const pdf = (headers) => new Response("%PDF-1.7", { status: 200, headers });
 const failure = (status, body) => Response.json(body ?? { error: "x" }, { status });
 
 function setup(upstream = async () => pdf()) {
-  const fakes = { fetch: vi.fn(upstream), onError: vi.fn() };
-  fakes.deps = { fetch: fakes.fetch, onError: fakes.onError };
+  const fakes = { fetch: vi.fn(upstream), now: vi.fn().mockReturnValueOnce(1000).mockReturnValueOnce(1312), onError: vi.fn() };
+  fakes.deps = { fetch: fakes.fetch, now: fakes.now, onError: fakes.onError };
   return fakes;
 }
 
@@ -220,14 +220,24 @@ describe("the convert call", () => {
     });
   });
 
-  it.each([[{}], [{ "X-Render-Time-Ms": "" }], [{ "X-Render-Time-Ms": "soon" }]])(
-    "gives a null render time for the headers %j",
-    async (headers) => {
-      const response = await render({}, setup(async () => pdf(headers)));
+  it("times the request and the reading of the PDF body", async () => {
+    let time = 1000;
+    const fakes = setup(async () => {
+      time += 200;
+      const response = pdf();
+      const readBody = response.arrayBuffer.bind(response);
+      response.arrayBuffer = async () => {
+        time += 50;
+        return readBody();
+      };
+      return response;
+    });
+    fakes.deps.now = () => time;
 
-      expect((await response.json()).render_ms).toBeNull();
-    },
-  );
+    const response = await render({}, fakes);
+
+    expect((await response.json()).render_ms).toBe(250);
+  });
 
   it("parses the skipped resources header", async () => {
     const headers = { "X-Skipped-Resources-Detail": "timeout=https://a.test/x.png status_404=https://b.test/y.css" };
@@ -295,7 +305,7 @@ describe("responses", () => {
     const [error] = fakes.onError.mock.calls[0];
     expect(error).toBeInstanceOf(Error);
     expect(error.message).toContain(String(upstream().status));
-    expect(log).toHaveBeenCalledWith("demo_render", expect.objectContaining({ demo: "playground", status: 502 }));
+    expect(log).toHaveBeenCalledWith("demo_render", { demo: "playground", engine: "forme", status: 502, render_ms: null });
   });
 
   it("maps a fetch error to 502 and reports the error", async () => {

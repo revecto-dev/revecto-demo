@@ -48,16 +48,17 @@ const SAMPLES = {
   },
 };
 
-const pdf = (headers = { "X-Render-Time-Ms": "42" }) => new Response("%PDF-1.7", { status: 200, headers });
+const pdf = () => new Response("%PDF-1.7", { status: 200 });
 const failure = (status, code) => Response.json(code ? { code, error: code } : { error: "x" }, { status });
 
 function setup(upstream = async () => pdf()) {
   const fakes = {
     fetch: vi.fn(upstream),
+    now: vi.fn().mockReturnValueOnce(1000).mockReturnValueOnce(1312),
     onError: vi.fn(),
     missingSetting: vi.fn((name) => Response.json({ stub: name }, { status: 599 })),
   };
-  fakes.deps = { fetch: fakes.fetch, onError: fakes.onError, missingSetting: fakes.missingSetting };
+  fakes.deps = { fetch: fakes.fetch, now: fakes.now, onError: fakes.onError, missingSetting: fakes.missingSetting };
   return fakes;
 }
 
@@ -354,7 +355,7 @@ describe("the render call", () => {
     expect(response.status).toBe(200);
     expect(body.filename).toBe(`${template}.pdf`);
     expect(body.pdf_base64).toBe(btoa("%PDF-1.7"));
-    expect(body.render_ms).toBe(42);
+    expect(body.render_ms).toBe(312);
     expect(body.request).toEqual({
       template_id: "$REVECTO_TEMPLATE_ID",
       engine,
@@ -364,20 +365,11 @@ describe("the render call", () => {
     expect("options" in body.request).toBe(options !== undefined);
   });
 
-  it.each([[{}], [{ "X-Render-Time-Ms": "" }], [{ "X-Render-Time-Ms": "soon" }]])(
-    "gives a null render time for the headers %j",
-    async (headers) => {
-      const response = await render("certificate", SAMPLES.certificate, setup(async () => pdf(headers)));
-
-      expect((await response.json()).render_ms).toBeNull();
-    },
-  );
-
   it("logs one demo_render line per call", async () => {
     await render("report");
 
     expect(log.mock.calls).toEqual([
-      ["demo_render", { demo: "templates", template: "report", engine: "chromium", status: 200, render_ms: 42 }],
+      ["demo_render", { demo: "templates", template: "report", engine: "chromium", status: 200, render_ms: 312 }],
     ]);
   });
 });
@@ -421,7 +413,7 @@ describe("responses", () => {
     const [error] = fakes.onError.mock.calls[0];
     expect(error).toBeInstanceOf(Error);
     expect(error.message).toContain(String(upstream().status));
-    expect(log).toHaveBeenCalledWith("demo_render", expect.objectContaining({ status: 502 }));
+    expect(log).toHaveBeenCalledWith("demo_render", expect.objectContaining({ status: 502, render_ms: null }));
   });
 
   it("maps a fetch error to 502 and reports the error", async () => {

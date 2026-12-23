@@ -85,7 +85,7 @@ export async function handlePlayground(request, env, deps = {}) {
 
   let rendered;
   try {
-    rendered = await postRevecto(env, "/v1/convert", { html, engine, ...(options && { options }) }, deps.fetch);
+    rendered = await postRevecto(env, "/v1/convert", { html, engine, ...(options && { options }) }, deps.fetch, deps.now);
   } catch (error) {
     deps.onError?.(error);
     return answer(502, { error: RENDER_FAILED_LINE }, null);

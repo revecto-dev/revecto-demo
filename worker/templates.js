@@ -31,7 +31,7 @@ export async function handleTemplates(request, env, deps) {
 
   let rendered;
   try {
-    rendered = await postRevecto(env, "/v1/render", renderBody, deps.fetch);
+    rendered = await postRevecto(env, "/v1/render", renderBody, deps.fetch, deps.now);
   } catch (error) {
     deps.onError?.(error);
     return answer(502, { error: RENDER_FAILED_LINE }, null);
